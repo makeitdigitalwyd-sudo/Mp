@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MP Agencies — Wholesale Billing, Suppliers & Stock Room</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Print styles for A4 Wholesale Invoice */
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-invoice-area, #print-invoice-area * { visibility: visible !important; }
+      #print-invoice-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        padding: 24px !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row bg-slate-50 text-slate-900">
+
+  <!-- Sidebar Navigation (Desktop) -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+    <!-- Brand -->
+    <div class="h-16 px-6 flex items-center gap-3 border-b border-slate-100">
+      <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-sm">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          <path d="m3.3 7 8.7 5 8.7-5"/>
+          <path d="M12 22V12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-display font-bold text-base tracking-tight text-slate-900 leading-none">MP Agencies</div>
+        <div class="text-[11px] font-medium text-slate-400 mt-1 tracking-wide uppercase">Wholesale Suite</div>
+      </div>
+    </div>
+
+    <!-- Nav Links -->
+    <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto" id="desktop-nav">
+      <div class="px-3 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Workspace</div>
+      <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+        <span>Dashboard &amp; Billing</span>
+      </button>
+
+      <div class="px-3 pt-4 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Categories</div>
+      <button data-tab="products" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <span class="flex items-center gap-3">
+          <i data-lucide="package" class="w-4 h-4 shrink-0"></i>
+          <span>Products &amp; Catalog</span>
+        </span>
+        <span id="nav-badge-products" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+      </button>
+      <button data-tab="suppliers" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <span class="flex items-center gap-3">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span>Suppliers &amp; Collections</span>
+        </span>
+        <span id="nav-badge-suppliers" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+      </button>
+      <button data-tab="stockroom" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <span class="flex items-center gap-3">
+          <i data-lucide="warehouse" class="w-4 h-4 shrink-0"></i>
+          <span>Stock Room</span>
+        </span>
+        <span id="nav-badge-oos" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 hidden">0</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Utility -->
+    <div class="p-4 border-t border-slate-100 space-y-2">
+      <button id="btn-live-sync" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200/80 text-slate-700 hover:bg-slate-100 transition-colors">
+        <span class="flex items-center gap-2">
+          <span id="sync-dot-desktop" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="sync-label-desktop">Local Mode</span>
+        </span>
+        <i data-lucide="wifi" class="w-3.5 h-3.5 text-slate-400"></i>
+      </button>
+      <button id="btn-export-data" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span>Export Backup (JSON)</span>
+      </button>
+      <button id="btn-reset-demo" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <span>Reset Sample Data</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+        </svg>
+      </div>
+      <span class="font-display font-bold text-base text-slate-900">MP Agencies</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button id="btn-mobile-sync" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">
+        <span id="sync-dot-mobile" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <span id="sync-label-mobile">Local</span>
+      </button>
+      <button id="btn-mobile-export" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100" title="Export Backup">
+        <i data-lucide="download" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 lg:pl-64 pb-20 lg:pb-10 min-w-0">
+    <!-- Top Page Header -->
+    <div class="bg-white border-b border-slate-200/80 px-4 sm:px-8 py-4 sm:py-5">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 id="page-title" class="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Dashboard &amp; Billing</h1>
+          <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Create wholesale bills for retailers and monitor live business metrics.</p>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button id="quick-add-product-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all shadow-2xs">
+            <i data-lucide="plus" class="w-4 h-4 text-slate-500"></i>
+            <span>Add Product</span>
+          </button>
+          <button id="quick-add-collection-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all shadow-2xs">
+            <i data-lucide="indian-rupee" class="w-4 h-4 text-emerald-600"></i>
+            <span>Add Collection</span>
+          </button>
+          <button id="quick-new-bill-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm">
+            <i data-lucide="receipt" class="w-4 h-4"></i>
+            <span>New Bill</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Views Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+
+      <!-- ==================== VIEW 1: DASHBOARD & BILLING ==================== -->
+      <section id="view-dashboard" class="view-section space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Wholesale Sales</span>
+              <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="kpi-total-sales" class="font-display text-2xl font-bold text-slate-900 mt-2.5">₹0</div>
+            <div id="kpi-bills-count" class="text-xs text-slate-500 mt-1">0 invoices generated</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Collections Received</span>
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="kpi-collections" class="font-display text-2xl font-bold text-slate-900 mt-2.5">₹0</div>
+            <div id="kpi-pending-receivables" class="text-xs text-slate-500 mt-1">₹0 pending from retailers</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock Room Units</span>
+              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <i data-lucide="boxes" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="kpi-stock-units" class="font-display text-2xl font-bold text-slate-900 mt-2.5">0</div>
+            <div id="kpi-stock-value" class="text-xs text-slate-500 mt-1">Across 0 products</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs cursor-pointer hover:border-rose-300 transition-colors" id="kpi-oos-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sold Out / Out of Stock</span>
+              <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="kpi-oos-count" class="font-display text-2xl font-bold text-rose-600 mt-2.5">0</div>
+            <div id="kpi-low-stock-note" class="text-xs text-slate-500 mt-1">0 items running low</div>
+          </div>
+        </div>
+
+        <!-- Billing Workspace Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Left: Product Picker for Billing -->
+          <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-base font-bold text-slate-900">Wholesale Billing — Select Products</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Click any in-stock item to add it to the current retailer bill.</p>
+              </div>
+              <div class="relative w-full sm:w-56">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="bill-product-search" type="text" placeholder="Search product or SKU..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+              </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div id="bill-category-pills" class="px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex items-center gap-2 overflow-x-auto"></div>
+
+            <!-- Product Grid -->
+            <div id="bill-product-grid" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto"></div>
+          </div>
+
+          <!-- Right: Active Invoice / Bill Cart -->
+          <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 class="font-display text-base font-bold text-slate-900">Current Bill</h2>
+                <p id="bill-invoice-number" class="text-xs text-slate-500 mt-0.5">Invoice #INV-1001</p>
+              </div>
+              <button id="btn-clear-bill" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors">Clear Cart</button>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <!-- Retailer Selection -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Retailer / Party</label>
+                <div class="flex gap-2">
+                  <select id="bill-retailer-select" class="flex-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10"></select>
+                  <button id="btn-inline-add-retailer" type="button" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium shrink-0" title="Add New Retailer">
+                    + New
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cart Items -->
+              <div class="border border-slate-100 rounded-xl overflow-hidden">
+                <div id="bill-cart-items" class="divide-y divide-slate-100 max-h-60 overflow-y-auto bg-slate-50/40"></div>
+              </div>
+
+              <!-- Payment & Discount -->
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Discount (₹)</label>
+                  <input id="bill-discount" type="number" min="0" value="0" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Payment Status</label>
+                  <select id="bill-payment-status" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400">
+                    <option value="Paid">Paid (Cash/UPI)</option>
+                    <option value="Credit">Credit (Pending)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Totals -->
+              <div class="pt-3 border-t border-slate-100 space-y-1.5 text-sm">
+                <div class="flex justify-between text-slate-500">
+                  <span>Subtotal</span>
+                  <span id="bill-subtotal">₹0.00</span>
+                </div>
+                <div class="flex justify-between text-slate-500">
+                  <span>Discount</span>
+                  <span id="bill-discount-display">- ₹0.00</span>
+                </div>
+                <div class="flex justify-between font-display font-bold text-lg text-slate-900 pt-1">
+                  <span>Grand Total</span>
+                  <span id="bill-grand-total">₹0.00</span>
+                </div>
+              </div>
+
+              <button id="btn-complete-bill" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Complete Bill &amp; Update Stock</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Bills Table -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-base font-bold text-slate-900">Recent Wholesale Bills</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Completed invoices automatically deducted from your Stock Room.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-5">Invoice</th>
+                  <th class="py-3 px-4">Date</th>
+                  <th class="py-3 px-4">Retailer</th>
+                  <th class="py-3 px-4">Items</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Amount</th>
+                  <th class="py-3 px-5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recent-bills-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: PRODUCTS & CATALOG ==================== -->
+      <section id="view-products" class="view-section hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-base font-bold text-slate-900">Product List &amp; Wholesale Pricing</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Add products, edit wholesale rates, or send items straight to billing.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="products-search" type="text" placeholder="Search products..." class="pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400 w-48 sm:w-56" />
+              </div>
+              <select id="products-category-filter" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                <option value="All">All Categories</option>
+              </select>
+              <button id="btn-open-product-modal" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add Product</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-5">Product</th>
+                  <th class="py-3 px-4">Category</th>
+                  <th class="py-3 px-4">Unit</th>
+                  <th class="py-3 px-4 text-right">Wholesale Rate</th>
+                  <th class="py-3 px-4 text-right">MRP</th>
+                  <th class="py-3 px-4 text-right">In Stock</th>
+                  <th class="py-3 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="products-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: SUPPLIERS & COLLECTIONS ==================== -->
+      <section id="view-suppliers" class="view-section hidden space-y-6">
+        <!-- Summary Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Suppliers &amp; Retailers</div>
+            <div id="party-kpi-count" class="font-display text-2xl font-bold text-slate-900 mt-2">0</div>
+            <div id="party-kpi-breakdown" class="text-xs text-slate-500 mt-1">0 Suppliers · 0 Retailers</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Collections Recorded</div>
+            <div id="party-kpi-collected" class="font-display text-2xl font-bold text-emerald-600 mt-2">₹0</div>
+            <div class="text-xs text-slate-500 mt-1">Payments collected &amp; settled</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Outstanding Balances</div>
+            <div id="party-kpi-balance" class="font-display text-2xl font-bold text-amber-600 mt-2">₹0</div>
+            <div class="text-xs text-slate-500 mt-1">Pending across all parties</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Left: Suppliers & Retailers Directory -->
+          <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-base font-bold text-slate-900">Suppliers &amp; Retailers</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Add suppliers or wholesale retailers and manage their balances.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="party-type-filter" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                  <option value="All">All Parties</option>
+                  <option value="Supplier">Suppliers</option>
+                  <option value="Retailer">Retailers</option>
+                </select>
+                <button id="btn-open-party-modal" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                  <span>Add Name</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="divide-y divide-slate-100" id="parties-list"></div>
+          </div>
+
+          <!-- Right: Collections Ledger -->
+          <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 class="font-display text-base font-bold text-slate-900">Collections &amp; Payments</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Recent collections added for suppliers &amp; retailers.</p>
+              </div>
+              <button id="btn-open-collection-modal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-all">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add Collection</span>
+              </button>
+            </div>
+            <div id="collections-list" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: STOCK ROOM ==================== -->
+      <section id="view-stockroom" class="view-section hidden space-y-6">
+        <!-- Stock Status Summary -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Items (SKUs)</div>
+            <div id="stock-kpi-skus" class="font-display text-2xl font-bold text-slate-900 mt-2">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+            <div class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">In Stock</div>
+            <div id="stock-kpi-instock" class="font-display text-2xl font-bold text-emerald-600 mt-2">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+            <div class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Low Stock</div>
+            <div id="stock-kpi-low" class="font-display text-2xl font-bold text-amber-600 mt-2">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-rose-200/80 p-4 sm:p-5 shadow-2xs bg-rose-50/30">
+            <div class="text-xs font-semibold text-rose-600 uppercase tracking-wider">Sold Out (0 Stock)</div>
+            <div id="stock-kpi-oos" class="font-display text-2xl font-bold text-rose-600 mt-2">0</div>
+          </div>
+        </div>
+
+        <!-- Sold Out Alert Banner (shown when any item is out of stock) -->
+        <div id="stock-oos-banner" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="package-x" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display text-sm font-bold text-rose-900">Sold Out Items Need Restocking</h3>
+              <p id="stock-oos-names" class="text-xs text-rose-700 mt-0.5"></p>
+            </div>
+          </div>
+          <button id="btn-filter-oos-quick" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors shrink-0">
+            View Sold Out Only
+          </button>
+        </div>
+
+        <!-- Stock Room Table -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap" id="stock-filter-pills">
+              <button data-stock-filter="All" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white">All Items</button>
+              <button data-stock-filter="In Stock" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">In Stock</button>
+              <button data-stock-filter="Low Stock" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">Low Stock</button>
+              <button data-stock-filter="Out of Stock" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">Sold Out (Out of Stock)</button>
+            </div>
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="stock-search" type="text" placeholder="Search stock room..." class="pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400 w-full md:w-56" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-5">Item Name &amp; SKU</th>
+                  <th class="py-3 px-4">Category</th>
+                  <th class="py-3 px-4 text-right">Stock Room Qty</th>
+                  <th class="py-3 px-4 text-right">Total Sold</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-5 text-right">Quick Restock</th>
+                </tr>
+              </thead>
+              <tbody id="stockroom-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around h-16 px-2" id="mobile-nav">
+    <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span>Billing</span>
+    </button>
+    <button data-tab="products" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg">
+      <i data-lucide="package" class="w-5 h-5"></i>
+      <span>Products</span>
+    </button>
+    <button data-tab="suppliers" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg">
+      <i data-lucide="users" class="w-5 h-5"></i>
+      <span>Suppliers</span>
+    </button>
+    <button data-tab="stockroom" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg">
+      <i data-lucide="warehouse" class="w-5 h-5"></i>
+      <span>Stock Room</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Product Modal (Add / Edit) -->
+  <div id="modal-product" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-product-title" class="font-display font-bold text-base text-slate-900">Add New Product</h3>
+        <button data-close-modal="modal-product" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-product" class="p-6 space-y-4">
+        <input type="hidden" id="prod-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Product Name *</label>
+          <input id="prod-name" type="text" required placeholder="e.g., Basmati Rice 25kg Bag" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">SKU / Code</label>
+            <input id="prod-sku" type="text" placeholder="MP-101" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category *</label>
+            <input id="prod-category" type="text" list="category-suggestions" required placeholder="Groceries" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+            <datalist id="category-suggestions">
+              <option value="Groceries &amp; Staples"></option>
+              <option value="Beverages"></option>
+              <option value="Snacks &amp; Confectionery"></option>
+              <option value="Personal Care"></option>
+              <option value="Household"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
+            <select id="prod-unit" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none">
+              <option value="Box">Box</option>
+              <option value="Carton">Carton</option>
+              <option value="Bag">Bag</option>
+              <option value="Pack">Pack</option>
+              <option value="Piece">Piece</option>
+              <option value="Kg">Kg</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Wholesale ₹ *</label>
+            <input id="prod-rate" type="number" min="0" step="0.01" required placeholder="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">MRP ₹</label>
+            <input id="prod-mrp" type="number" min="0" step="0.01" placeholder="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Stock Room Qty *</label>
+            <input id="prod-stock" type="number" min="0" required placeholder="0" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Low Stock Alert At</label>
+            <input id="prod-threshold" type="number" min="1" value="10" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-product" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supplier / Retailer Modal -->
+  <div id="modal-party" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-slate-900">Add Supplier or Retailer</h3>
+        <button data-close-modal="modal-party" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-party" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Party Name *</label>
+          <input id="party-name" type="text" required placeholder="e.g., Malabar Supermart" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Type *</label>
+            <select id="party-type" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none">
+              <option value="Supplier">Supplier (Vendor)</option>
+              <option value="Retailer">Retailer (Buyer)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+            <input id="party-phone" type="text" placeholder="+91 98765 43210" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Location / Route</label>
+            <input id="party-location" type="text" placeholder="Kochi, Kerala" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Opening Balance (₹)</label>
+            <input id="party-balance" type="number" min="0" value="0" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-party" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Save Party</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Collection Modal -->
+  <div id="modal-collection" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-slate-900">Record Collection / Payment</h3>
+        <button data-close-modal="modal-collection" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-collection" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Select Supplier / Retailer *</label>
+          <select id="col-party-id" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹) *</label>
+            <input id="col-amount" type="number" min="1" step="0.01" required placeholder="0" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
+            <select id="col-mode" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+          <input id="col-date" type="date" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Note / Reference</label>
+          <input id="col-note" type="text" placeholder="e.g., Weekly route collection" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-collection" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Save Collection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Restock Modal -->
+  <div id="modal-restock" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-slate-900">Restock Item</h3>
+        <button data-close-modal="modal-restock" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-restock" class="p-6 space-y-4">
+        <input type="hidden" id="restock-prod-id" />
+        <div>
+          <div id="restock-prod-name" class="font-semibold text-sm text-slate-900"></div>
+          <div id="restock-current-qty" class="text-xs text-slate-500 mt-0.5"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Quantity to Add *</label>
+          <input id="restock-add-qty" type="number" min="1" required value="20" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-restock" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Add to Stock Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Invoice Print / Preview Modal -->
+  <div id="modal-invoice" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between no-print">
+        <h3 class="font-display font-bold text-base text-slate-900">Wholesale Invoice Preview</h3>
+        <div class="flex items-center gap-2">
+          <button id="btn-print-invoice" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Print / Save PDF</span>
+          </button>
+          <button data-close-modal="modal-invoice" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="print-invoice-area" class="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- Live Sync (Firebase Firestore) Modal -->
+  <div id="modal-sync" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="sync-modal-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+          <h3 class="font-display font-bold text-base text-slate-900">Live Multi-Device Sync</h3>
+        </div>
+        <button data-close-modal="modal-sync" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-sync" class="p-6 space-y-4">
+        <div id="sync-status-banner" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+          Connect your Firebase Firestore project to sync bills, products, suppliers, and Stock Room quantities live across all devices.
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Store / Workspace ID *</label>
+          <input id="sync-workspace-id" type="text" required value="mp-agencies-main" placeholder="mp-agencies-main" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Use the same Store ID on every phone or PC to share live updates.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Firebase Config JSON *</label>
+          <textarea id="sync-firebase-config" rows="4" required placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}' class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="btn-disconnect-sync" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100">Disconnect</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" data-close-modal="modal-sync" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Connect Live</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg transition-all">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mp_agencies_app_v1';
+    const SYNC_CFG_KEY = 'mp_agencies_firebase_cfg_v1';
+    let firestoreDb = null;
+    let firestoreUnsub = null;
+    let liveSyncActive = false;
+    let currentWorkspaceId = 'mp-agencies-main';
+    let isApplyingRemote = false;
+
+    const DEFAULT_DATA = {
+      products: [
+        { id: 'p1', name: 'Aashirvaad Atta 10kg Pack', sku: 'MP-101', category: 'Groceries & Staples', unit: 'Bag', rate: 415, mrp: 480, stock: 48, sold: 112, threshold: 15 },
+        { id: 'p2', name: 'Sunflower Refined Oil 1L (Box of 12)', sku: 'MP-102', category: 'Groceries & Staples', unit: 'Box', rate: 1580, mrp: 1800, stock: 22, sold: 64, threshold: 10 },
+        { id: 'p3', name: 'Tata Tea Gold 500g (Carton)', sku: 'MP-201', category: 'Beverages', unit: 'Carton', rate: 2450, mrp: 2850, stock: 8, sold: 45, threshold: 10 },
+        { id: 'p4', name: 'Nescafe Classic Jar 100g (Tray of 6)', sku: 'MP-202', category: 'Beverages', unit: 'Box', rate: 1790, mrp: 2040, stock: 0, sold: 38, threshold: 8 },
+        { id: 'p5', name: 'Lays Classic Salted (Master Carton)', sku: 'MP-301', category: 'Snacks & Confectionery', unit: 'Carton', rate: 540, mrp: 600, stock: 35, sold: 94, threshold: 12 },
+        { id: 'p6', name: 'Dettol Original Soap 125g (Box of 24)', sku: 'MP-401', category: 'Personal Care', unit: 'Box', rate: 1080, mrp: 1248, stock: 0, sold: 51, threshold: 10 },
+        { id: 'p7', name: 'Surf Excel Quick Wash 1kg (Pack of 10)', sku: 'MP-501', category: 'Household', unit: 'Pack', rate: 1920, mrp: 2200, stock: 6, sold: 29, threshold: 10 },
+        { id: 'p8', name: 'Basmati Rice Premium 25kg', sku: 'MP-103', category: 'Groceries & Staples', unit: 'Bag', rate: 2150, mrp: 2500, stock: 19, sold: 41, threshold: 8 }
+      ],
+      parties: [
+        { id: 'pt1', name: 'Kochi Agro & Foods Pvt Ltd', type: 'Supplier', phone: '+91 98470 11223', location: 'Ernakulam', balance: 24500 },
+        { id: 'pt2', name: 'Southern FMCG Distributors', type: 'Supplier', phone: '+91 94471 55678', location: 'Thrissur', balance: 12000 },
+        { id: 'pt3', name: 'Malabar Supermart', type: 'Retailer', phone: '+91 97450 88990', location: 'Aluva', balance: 8400 },
+        { id: 'pt4', name: 'Green Valley Minimart', type: 'Retailer', phone: '+91 98951 33445', location: 'Edappally', balance: 4250 },
+        { id: 'pt5', name: 'City Center Provision Store', type: 'Retailer', phone: '+91 96330 77881', location: 'Kakkanad', balance: 0 }
+      ],
+      collections: [
+        { id: 'c1', partyId: 'pt3', amount: 12000, mode: 'UPI', date: '2026-11-28', note: 'Weekly route collection' },
+        { id: 'c2', partyId: 'pt1', amount: 15000, mode: 'Bank Transfer', date: '2026-11-27', note: 'Stock settlement #402' },
+        { id: 'c3', partyId: 'pt4', amount: 6500, mode: 'Cash', date: '2026-11-26', note: 'Counter payment' }
+      ],
+      bills: [
+        {
+          id: 'INV-1001',
+          date: '2026-11-29',
+          retailerId: 'pt3',
+          retailerName: 'Malabar Supermart',
+          items: [
+            { productId: 'p1', name: 'Aashirvaad Atta 10kg Pack', qty: 10, rate: 415, unit: 'Bag' },
+            { productId: 'p5', name: 'Lays Classic Salted (Master Carton)', qty: 5, rate: 540, unit: 'Carton' }
+          ],
+          subtotal: 6850,
+          discount: 150,
+          total: 6700,
+          status: 'Paid'
+        },
+        {
+          id: 'INV-1002',
+          date: '2026-11-30',
+          retailerId: 'pt4',
+          retailerName: 'Green Valley Minimart',
+          items: [
+            { productId: 'p2', name: 'Sunflower Refined Oil 1L (Box of 12)', qty: 3, rate: 1580, unit: 'Box' }
+          ],
+          subtotal: 4740,
+          discount: 0,
+          total: 4740,
+          status: 'Credit'
+        }
+      ],
+      nextInvoiceNum: 1003
+    };
+
+    let state = loadState();
+    let activeTab = 'dashboard';
+    let billCategory = 'All';
+    let stockFilter = 'All';
+    let cart = []; // { productId, name, rate, unit, qty }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.parties)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (liveSyncActive && firestoreDb && !isApplyingRemote) {
+        try {
+          firestoreDb.collection('mp_agencies_workspaces').doc(currentWorkspaceId).set({
+            products: state.products,
+            parties: state.parties,
+            collections: state.collections,
+            bills: state.bills,
+            nextInvoiceNum: state.nextInvoiceNum,
+            updatedAt: Date.now()
+          }).catch(() => {
+            updateSyncUI(false, 'Sync Error');
+          });
+        } catch (e) {}
+      }
+    }
+
+    function updateSyncUI(connected, labelText) {
+      liveSyncActive = connected;
+      const dotClass = connected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400';
+      const text = labelText || (connected ? 'Live Synced' : 'Local Mode');
+      const dDot = document.getElementById('sync-dot-desktop');
+      const mDot = document.getElementById('sync-dot-mobile');
+      const modDot = document.getElementById('sync-modal-dot');
+      if (dDot) dDot.className = 'w-2 h-2 rounded-full ' + dotClass;
+      if (mDot) mDot.className = 'w-2 h-2 rounded-full ' + dotClass;
+      if (modDot) modDot.className = 'w-2.5 h-2.5 rounded-full ' + dotClass;
+      const dLbl = document.getElementById('sync-label-desktop');
+      const mLbl = document.getElementById('sync-label-mobile');
+      if (dLbl) dLbl.textContent = text;
+      if (mLbl) mLbl.textContent = connected ? 'Live' : 'Local';
+      const discBtn = document.getElementById('btn-disconnect-sync');
+      if (discBtn) discBtn.classList.toggle('hidden', !connected);
+    }
+
+    function connectLiveSync(configObj, workspaceId, silent = false) {
+      try {
+        if (typeof firebase === 'undefined') {
+          if (!silent) showToast('Firebase SDK not loaded. Check internet connection.');
+          return;
+        }
+        if (firestoreUnsub) { firestoreUnsub(); firestoreUnsub = null; }
+        const appName = 'mp-agencies-live';
+        const existing = firebase.apps.find(a => a.name === appName);
+        const app = existing || firebase.initializeApp(configObj, appName);
+        firestoreDb = app.firestore();
+        currentWorkspaceId = workspaceId || 'mp-agencies-main';
+        const docRef = firestoreDb.collection('mp_agencies_workspaces').doc(currentWorkspaceId);
+        firestoreUnsub = docRef.onSnapshot(snap => {
+          if (snap.exists) {
+            const data = snap.data();
+            if (data && Array.isArray(data.products)) {
+              isApplyingRemote = true;
+              state = {
+                products: data.products,
+                parties: data.parties || [],
+                collections: data.collections || [],
+                bills: data.bills || [],
+                nextInvoiceNum: data.nextInvoiceNum || 1001
+              };
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+              renderAll();
+              isApplyingRemote = false;
+            }
+          } else {
+            docRef.set({ ...state, updatedAt: Date.now() }).catch(() => {});
+          }
+          updateSyncUI(true, 'Live Synced');
+        }, err => {
+          updateSyncUI(false, 'Sync Error');
+          if (!silent) showToast('Firestore error: ' + (err.message || 'Check rules/config'));
+        });
+        try {
+          localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ config: configObj, workspaceId: currentWorkspaceId }));
+        } catch (e) {}
+        if (!silent) {
+          closeModal('modal-sync');
+          showToast('Connected to Live Sync (' + currentWorkspaceId + ')');
+        }
+      } catch (e) {
+        updateSyncUI(false, 'Local Mode');
+        if (!silent) showToast('Invalid Firebase config JSON');
+      }
+    }
+
+    function disconnectLiveSync() {
+      if (firestoreUnsub) { firestoreUnsub(); firestoreUnsub = null; }
+      firestoreDb = null;
+      try { localStorage.removeItem(SYNC_CFG_KEY); } catch (e) {}
+      updateSyncUI(false, 'Local Mode');
+      closeModal('modal-sync');
+      showToast('Switched to Local Mode');
+    }
+
+    function formatINR(num) {
+      const val = Number(num) || 0;
+      return '₹' + val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + tab).classList.remove('hidden');
+
+      const titles = {
+        dashboard: ['Dashboard & Billing', 'Create wholesale bills for retailers and monitor live business metrics.'],
+        products: ['Products & Catalog', 'Enter your product list, manage wholesale rates, and send items to billing.'],
+        suppliers: ['Suppliers & Collections', 'Add suppliers and wholesale retailers, track balances, and record collections.'],
+        stockroom: ['Stock Room', 'Track exact quantities in your stock room, total units sold, and out-of-stock alerts.']
+      };
+      document.getElementById('page-title').textContent = titles[tab][0];
+      document.getElementById('page-subtitle').textContent = titles[tab][1];
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white shadow-sm transition-all'
+          : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all';
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-lg text-slate-900'
+          : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg text-slate-400';
+      });
+
+      renderAll();
+    }
+
+    function getStockStatus(p) {
+      if (p.stock <= 0) return 'Out of Stock';
+      if (p.stock <= (p.threshold || 10)) return 'Low Stock';
+      return 'In Stock';
+    }
+
+    function renderAll() {
+      renderNavBadges();
+      renderKPIs();
+      renderBillingSection();
+      renderRecentBills();
+      renderProductsTable();
+      renderSuppliersSection();
+      renderStockRoom();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderNavBadges() {
+      document.getElementById('nav-badge-products').textContent = state.products.length;
+      document.getElementById('nav-badge-suppliers').textContent = state.parties.length;
+      const oosCount = state.products.filter(p => p.stock <= 0).length;
+      const oosBadge = document.getElementById('nav-badge-oos');
+      if (oosCount > 0) {
+        oosBadge.textContent = oosCount + ' out';
+        oosBadge.classList.remove('hidden');
+      } else {
+        oosBadge.classList.add('hidden');
+      }
+    }
+
+    function renderKPIs() {
+      const totalSales = state.bills.reduce((acc, b) => acc + (b.total || 0), 0);
+      const totalCollected = state.collections.reduce((acc, c) => acc + (c.amount || 0), 0);
+      const pendingRetailers = state.parties
+        .filter(p => p.type === 'Retailer')
+        .reduce((acc, p) => acc + (p.balance || 0), 0);
+      const totalUnits = state.products.reduce((acc, p) => acc + (p.stock || 0), 0);
+      const oosCount = state.products.filter(p => p.stock <= 0).length;
+      const lowCount = state.products.filter(p => p.stock > 0 && p.stock <= (p.threshold || 10)).length;
+
+      document.getElementById('kpi-total-sales').textContent = formatINR(totalSales);
+      document.getElementById('kpi-bills-count').textContent = state.bills.length + ' invoices generated';
+      document.getElementById('kpi-collections').textContent = formatINR(totalCollected);
+      document.getElementById('kpi-pending-receivables').textContent = formatINR(pendingRetailers) + ' pending from retailers';
+      document.getElementById('kpi-stock-units').textContent = totalUnits.toLocaleString('en-IN');
+      document.getElementById('kpi-stock-value').textContent = 'Across ' + state.products.length + ' products';
+      document.getElementById('kpi-oos-count').textContent = oosCount;
+      document.getElementById('kpi-low-stock-note').textContent = lowCount + ' items running low';
+    }
+
+    function renderBillingSection() {
+      document.getElementById('bill-invoice-number').textContent = 'Invoice #INV-' + state.nextInvoiceNum;
+
+      // Category pills
+      const categories = ['All', ...new Set(state.products.map(p => p.category))];
+      const pillsEl = document.getElementById('bill-category-pills');
+      pillsEl.innerHTML = categories.map(cat => {
+        const active = cat === billCategory;
+        return `<button data-bill-cat="${escapeHtml(cat)}" class="px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${active ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      pillsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          billCategory = btn.dataset.billCat;
+          renderBillingSection();
+        });
+      });
+
+      // Product picker grid
+      const query = (document.getElementById('bill-product-search').value || '').toLowerCase();
+      const filtered = state.products.filter(p => {
+        const matchCat = billCategory === 'All' || p.category === billCategory;
+        const matchQ = !query || p.name.toLowerCase().includes(query) || p.sku.toLowerCase().includes(query);
+        return matchCat && matchQ;
+      });
+
+      const gridEl = document.getElementById('bill-product-grid');
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">No matching products found.</div>`;
+      } else {
+        gridEl.innerHTML = filtered.map(p => {
+          const out = p.stock <= 0;
+          return `
+            <button type="button" data-add-bill="${p.id}" ${out ? 'disabled' : ''} class="text-left p-3.5 rounded-xl border transition-all flex flex-col justify-between gap-2 ${out ? 'bg-slate-50 border-slate-200/60 opacity-60 cursor-not-allowed' : 'bg-white border-slate-200 hover:border-slate-900 hover:shadow-xs'}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold text-slate-900 leading-snug">${escapeHtml(p.name)}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(p.sku)} · ${escapeHtml(p.category)}</div>
+                </div>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${out ? 'bg-rose-50 text-rose-600' : p.stock <= (p.threshold || 10) ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">
+                  ${out ? 'Sold Out' : p.stock + ' ' + escapeHtml(p.unit)}
+                </span>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                <span class="font-display font-bold text-sm text-slate-900">${formatINR(p.rate)} <span class="text-[11px] font-normal text-slate-400">/ ${escapeHtml(p.unit)}</span></span>
+                <span class="text-[11px] font-semibold ${out ? 'text-slate-400' : 'text-indigo-600'}">${out ? 'Out of Stock' : '+ Add to Bill'}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        gridEl.querySelectorAll('[data-add-bill]').forEach(btn => {
+          btn.addEventListener('click', () => addToCart(btn.dataset.addBill));
+        });
+      }
+
+      // Retailer dropdown
+      const retailerSelect = document.getElementById('bill-retailer-select');
+      const prevVal = retailerSelect.value;
+      const retailers = state.parties.filter(p => p.type === 'Retailer');
+      retailerSelect.innerHTML = `<option value="walkin">Walk-in Retailer (Cash)</option>` +
+        retailers.map(r => `<option value="${r.id}">${escapeHtml(r.name)} (${escapeHtml(r.location || 'Local')})</option>`).join('');
+      if (prevVal && [...retailerSelect.options].some(o => o.value === prevVal)) {
+        retailerSelect.value = prevVal;
+      }
+
+      renderCart();
+    }
+
+    function addToCart(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+      const existing = cart.find(c => c.productId === productId);
+      if (existing) {
+        if (existing.qty + 1 > prod.stock) {
+          showToast('Only ' + prod.stock + ' ' + prod.unit + ' available in Stock Room');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ productId: prod.id, name: prod.name, rate: prod.rate, unit: prod.unit, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const cartEl = document.getElementById('bill-cart-items');
+      if (cart.length === 0) {
+        cartEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">No items added yet. Select products on the left.</div>`;
+      } else {
+        cartEl.innerHTML = cart.map((item, idx) => `
+          <div class="p-3 flex items-center justify-between gap-2 bg-white">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-slate-400">${formatINR(item.rate)} / ${escapeHtml(item.unit)}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-cart-dec="${idx}" class="w-6 h-6 rounded-lg border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100">-</button>
+              <input type="number" min="1" data-cart-qty="${idx}" value="${item.qty}" class="w-11 text-center text-xs font-semibold border border-slate-200 rounded-lg py-1" />
+              <button type="button" data-cart-inc="${idx}" class="w-6 h-6 rounded-lg border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100">+</button>
+            </div>
+            <div class="text-right w-16 shrink-0">
+              <div class="text-xs font-bold text-slate-900">${formatINR(item.rate * item.qty)}</div>
+              <button type="button" data-cart-del="${idx}" class="text-[10px] text-rose-500 hover:underline">Remove</button>
+            </div>
+          </div>
+        `).join('');
+
+        cartEl.querySelectorAll('[data-cart-dec]').forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.cartDec);
+          if (cart[i].qty > 1) cart[i].qty -= 1; else cart.splice(i, 1);
+          renderCart();
+        }));
+        cartEl.querySelectorAll('[data-cart-inc]').forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.cartInc);
+          const prod = state.products.find(p => p.id === cart[i].productId);
+          if (prod && cart[i].qty + 1 > prod.stock) {
+            showToast('Max stock reached (' + prod.stock + ')');
+            return;
+          }
+          cart[i].qty += 1;
+          renderCart();
+        }));
+        cartEl.querySelectorAll('[data-cart-qty]').forEach(inp => inp.addEventListener('change', () => {
+          const i = Number(inp.dataset.cartQty);
+          const prod = state.products.find(p => p.id === cart[i].productId);
+          let val = parseInt(inp.value, 10) || 1;
+          if (val < 1) val = 1;
+          if (prod && val > prod.stock) {
+            val = prod.stock;
+            showToast('Adjusted to available stock (' + prod.stock + ')');
+          }
+          cart[i].qty = val;
+          renderCart();
+        }));
+        cartEl.querySelectorAll('[data-cart-del]').forEach(b => b.addEventListener('click', () => {
+          cart.splice(Number(b.dataset.cartDel), 1);
+          renderCart();
+        }));
+      }
+
+      const subtotal = cart.reduce((acc, item) => acc + item.rate * item.qty, 0);
+      const discount = Math.max(0, Number(document.getElementById('bill-discount').value) || 0);
+      const grandTotal = Math.max(0, subtotal - discount);
+
+      document.getElementById('bill-subtotal').textContent = formatINR(subtotal);
+      document.getElementById('bill-discount-display').textContent = '- ' + formatINR(discount);
+      document.getElementById('bill-grand-total').textContent = formatINR(grandTotal);
+    }
+
+    function completeBill() {
+      if (cart.length === 0) {
+        showToast('Please add at least one product to the bill.');
+        return;
+      }
+
+      const retailerId = document.getElementById('bill-retailer-select').value;
+      const party = state.parties.find(p => p.id === retailerId);
+      const retailerName = party ? party.name : 'Walk-in Retailer';
+      const status = document.getElementById('bill-payment-status').value;
+      const subtotal = cart.reduce((acc, item) => acc + item.rate * item.qty, 0);
+      const discount = Math.max(0, Number(document.getElementById('bill-discount').value) || 0);
+      const total = Math.max(0, subtotal - discount);
+
+      // Deduct stock & increment sold
+      cart.forEach(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        if (prod) {
+          prod.stock = Math.max(0, prod.stock - item.qty);
+          prod.sold = (prod.sold || 0) + item.qty;
+        }
+      });
+
+      // If Credit and party exists, add to balance
+      if (status === 'Credit' && party) {
+        party.balance = (party.balance || 0) + total;
+      }
+
+      const invId = 'INV-' + state.nextInvoiceNum++;
+      const today = new Date().toISOString().slice(0, 10);
+      const bill = {
+        id: invId,
+        date: today,
+        retailerId,
+        retailerName,
+        items: JSON.parse(JSON.stringify(cart)),
+        subtotal,
+        discount,
+        total,
+        status
+      };
+      state.bills.unshift(bill);
+
+      cart = [];
+      document.getElementById('bill-discount').value = 0;
+      saveState();
+      renderAll();
+      showToast('Bill ' + invId + ' completed & Stock Room updated!');
+      openInvoiceModal(bill);
+    }
+
+    function renderRecentBills() {
+      const tbody = document.getElementById('recent-bills-tbody');
+      if (state.bills.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">No bills recorded yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.bills.map(b => `
+        <tr class="hover:bg-slate-50/70 transition-colors">
+          <td class="py-3.5 px-5 font-semibold text-slate-900">${escapeHtml(b.id)}</td>
+          <td class="py-3.5 px-4 text-slate-500 text-xs">${escapeHtml(b.date)}</td>
+          <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(b.retailerName)}</td>
+          <td class="py-3.5 px-4 text-xs text-slate-500">${b.items.length} item(s)</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${b.status === 'Paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${escapeHtml(b.status)}</span>
+          </td>
+          <td class="py-3.5 px-4 text-right font-semibold text-slate-900">${formatINR(b.total)}</td>
+          <td class="py-3.5 px-5 text-right">
+            <button data-view-bill="${b.id}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">View / Print</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-view-bill]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bill = state.bills.find(x => x.id === btn.dataset.viewBill);
+          if (bill) openInvoiceModal(bill);
+        });
+      });
+    }
+
+    function openInvoiceModal(bill) {
+      const area = document.getElementById('print-invoice-area');
+      area.innerHTML = `
+        <div class="flex justify-between items-start border-b border-slate-200 pb-5">
+          <div>
+            <div class="font-display text-xl font-bold text-slate-900">MP AGENCIES</div>
+            <div class="text-xs text-slate-500 mt-1">Wholesale Distribution &amp; Supply</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Wholesale Invoice</div>
+            <div class="font-display font-bold text-base text-slate-900 mt-0.5">${escapeHtml(bill.id)}</div>
+            <div class="text-xs text-slate-500">Date: ${escapeHtml(bill.date)}</div>
+          </div>
+        </div>
+        <div class="flex justify-between items-center bg-slate-50 rounded-xl p-4">
+          <div>
+            <div class="text-[11px] font-semibold uppercase text-slate-400">Billed To Retailer</div>
+            <div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(bill.retailerName)}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] font-semibold uppercase text-slate-400">Payment Status</div>
+            <div class="font-semibold ${bill.status === 'Paid' ? 'text-emerald-600' : 'text-amber-600'} mt-0.5">${escapeHtml(bill.status)}</div>
+          </div>
+        </div>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
+              <th class="py-2">Product</th>
+              <th class="py-2 text-right">Qty</th>
+              <th class="py-2 text-right">Rate</th>
+              <th class="py-2 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${bill.items.map(it => `
+              <tr>
+                <td class="py-2.5 font-medium text-slate-800">${escapeHtml(it.name)}</td>
+                <td class="py-2.5 text-right text-slate-600">${it.qty} ${escapeHtml(it.unit)}</td>
+                <td class="py-2.5 text-right text-slate-600">${formatINR(it.rate)}</td>
+                <td class="py-2.5 text-right font-semibold text-slate-900">${formatINR(it.rate * it.qty)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="border-t border-slate-200 pt-4 space-y-1.5 text-right">
+          <div class="text-xs text-slate-500">Subtotal: <span class="font-medium text-slate-800 ml-2">${formatINR(bill.subtotal)}</span></div>
+          <div class="text-xs text-slate-500">Discount: <span class="font-medium text-slate-800 ml-2">- ${formatINR(bill.discount)}</span></div>
+          <div class="font-display text-lg font-bold text-slate-900 pt-1">Grand Total: ${formatINR(bill.total)}</div>
+        </div>
+      `;
+      openModal('modal-invoice');
+    }
+
+    function renderProductsTable() {
+      const catFilter = document.getElementById('products-category-filter');
+      const prevCat = catFilter.value || 'All';
+      const cats = ['All', ...new Set(state.products.map(p => p.category))];
+      catFilter.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c === 'All' ? 'All Categories' : c)}</option>`).join('');
+      if (cats.includes(prevCat)) catFilter.value = prevCat;
+
+      const q = (document.getElementById('products-search').value || '').toLowerCase();
+      const filtered = state.products.filter(p => {
+        const mc = catFilter.value === 'All' || p.category === catFilter.value;
+        const mq = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+        return mc && mq;
+      });
+
+      const tbody = document.getElementById('products-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">No products found. Click "Add Product" to enter your product list.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const out = p.stock <= 0;
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-3.5 px-5">
+              <div class="font-semibold text-slate-900">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(p.sku)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${escapeHtml(p.category)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${escapeHtml(p.unit)}</td>
+            <td class="py-3.5 px-4 text-right font-semibold text-slate-900">${formatINR(p.rate)}</td>
+            <td class="py-3.5 px-4 text-right text-xs text-slate-400">${formatINR(p.mrp || p.rate)}</td>
+            <td class="py-3.5 px-4 text-right">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${out ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-700'}">
+                ${p.stock} ${escapeHtml(p.unit)}
+              </span>
+            </td>
+            <td class="py-3.5 px-5 text-right space-x-2 whitespace-nowrap">
+              <button data-sell-prod="${p.id}" ${out ? 'disabled' : ''} class="text-xs font-semibold ${out ? 'text-slate-300 cursor-not-allowed' : 'text-indigo-600 hover:text-indigo-800'}">Sell</button>
+              <button data-edit-prod="${p.id}" class="text-xs font-medium text-slate-600 hover:text-slate-900">Edit</button>
+              <button data-del-prod="${p.id}" class="text-xs font-medium text-rose-500 hover:text-rose-700">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-sell-prod]').forEach(btn => btn.addEventListener('click', () => {
+        addToCart(btn.dataset.sellProd);
+        switchTab('dashboard');
+        showToast('Added to current bill');
+      }));
+      tbody.querySelectorAll('[data-edit-prod]').forEach(btn => btn.addEventListener('click', () => openProductModal(btn.dataset.editProd)));
+      tbody.querySelectorAll('[data-del-prod]').forEach(btn => btn.addEventListener('click', () => {
+        state.products = state.products.filter(x => x.id !== btn.dataset.delProd);
+        saveState();
+        renderAll();
+        showToast('Product removed');
+      }));
+    }
+
+    function openProductModal(editId = null) {
+      const form = document.getElementById('form-product');
+      form.reset();
+      if (editId) {
+        const p = state.products.find(x => x.id === editId);
+        if (!p) return;
+        document.getElementById('modal-product-title').textContent = 'Edit Product';
+        document.getElementById('prod-id').value = p.id;
+        document.getElementById('prod-name').value = p.name;
+        document.getElementById('prod-sku').value = p.sku;
+        document.getElementById('prod-category').value = p.category;
+        document.getElementById('prod-unit').value = p.unit;
+        document.getElementById('prod-rate').value = p.rate;
+        document.getElementById('prod-mrp').value = p.mrp || p.rate;
+        document.getElementById('prod-stock').value = p.stock;
+        document.getElementById('prod-threshold').value = p.threshold || 10;
+      } else {
+        document.getElementById('modal-product-title').textContent = 'Add New Product';
+        document.getElementById('prod-id').value = '';
+        document.getElementById('prod-sku').value = 'MP-' + (100 + state.products.length + 1);
+      }
+      openModal('modal-product');
+    }
+
+    function renderSuppliersSection() {
+      const suppliersCount = state.parties.filter(p => p.type === 'Supplier').length;
+      const retailersCount = state.parties.filter(p => p.type === 'Retailer').length;
+      const totalCollected = state.collections.reduce((a, c) => a + (c.amount || 0), 0);
+      const totalBal = state.parties.reduce((a, p) => a + (p.balance || 0), 0);
+
+      document.getElementById('party-kpi-count').textContent = state.parties.length;
+      document.getElementById('party-kpi-breakdown').textContent = `${suppliersCount} Suppliers · ${retailersCount} Retailers`;
+      document.getElementById('party-kpi-collected').textContent = formatINR(totalCollected);
+      document.getElementById('party-kpi-balance').textContent = formatINR(totalBal);
+
+      const typeFilter = document.getElementById('party-type-filter').value;
+      const filtered = state.parties.filter(p => typeFilter === 'All' || p.type === typeFilter);
+      const listEl = document.getElementById('parties-list');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No suppliers or retailers added yet.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(p => `
+          <div class="p-4 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm shrink-0 ${p.type === 'Supplier' ? 'bg-indigo-50 text-indigo-600' : 'bg-emerald-50 text-emerald-700'}">
+                ${escapeHtml(p.name.charAt(0).toUpperCase())}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.type === 'Supplier' ? 'bg-indigo-50 text-indigo-600' : 'bg-emerald-50 text-emerald-700'}">${escapeHtml(p.type)}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.location || 'Local')} · ${escapeHtml(p.phone || 'No phone')}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs text-slate-400">Balance</div>
+              <div class="font-display font-bold text-sm ${p.balance > 0 ? 'text-amber-600' : 'text-slate-900'}">${formatINR(p.balance)}</div>
+              <button data-party-col="${p.id}" class="text-[11px] font-semibold text-emerald-600 hover:underline mt-0.5">+ Add Collection</button>
+            </div>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-party-col]').forEach(btn => {
+          btn.addEventListener('click', () => openCollectionModal(btn.dataset.partyCol));
+        });
+      }
+
+      // Collections list
+      const colEl = document.getElementById('collections-list');
+      if (state.collections.length === 0) {
+        colEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No collections recorded yet.</div>`;
+      } else {
+        colEl.innerHTML = state.collections.map(c => {
+          const party = state.parties.find(p => p.id === c.partyId);
+          return `
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-semibold text-xs sm:text-sm text-slate-900">${escapeHtml(party ? party.name : 'Unknown Party')}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(c.date)} · ${escapeHtml(c.mode)}${c.note ? ' · ' + escapeHtml(c.note) : ''}</div>
+              </div>
+              <div class="font-display font-bold text-sm text-emerald-600">+ ${formatINR(c.amount)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function openCollectionModal(preselectPartyId = null) {
+      const sel = document.getElementById('col-party-id');
+      sel.innerHTML = state.parties.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.type)} · Bal: ${formatINR(p.balance)})</option>`).join('');
+      if (preselectPartyId) sel.value = preselectPartyId;
+      document.getElementById('col-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('col-amount').value = '';
+      document.getElementById('col-note').value = '';
+      openModal('modal-collection');
+    }
+
+    function renderStockRoom() {
+      const totalSkus = state.products.length;
+      const inStock = state.products.filter(p => getStockStatus(p) === 'In Stock').length;
+      const lowStock = state.products.filter(p => getStockStatus(p) === 'Low Stock').length;
+      const outOfStockList = state.products.filter(p => getStockStatus(p) === 'Out of Stock');
+
+      document.getElementById('stock-kpi-skus').textContent = totalSkus;
+      document.getElementById('stock-kpi-instock').textContent = inStock;
+      document.getElementById('stock-kpi-low').textContent = lowStock;
+      document.getElementById('stock-kpi-oos').textContent = outOfStockList.length;
+
+      const banner = document.getElementById('stock-oos-banner');
+      if (outOfStockList.length > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('stock-oos-names').textContent = outOfStockList.map(p => p.name).join(', ');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.stock-filter-btn').forEach(btn => {
+        const active = btn.dataset.stockFilter === stockFilter;
+        btn.className = active
+          ? 'stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white'
+          : 'stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+
+      const q = (document.getElementById('stock-search').value || '').toLowerCase();
+      const filtered = state.products.filter(p => {
+        const st = getStockStatus(p);
+        const ms = stockFilter === 'All' || st === stockFilter;
+        const mq = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+        return ms && mq;
+      });
+
+      const tbody = document.getElementById('stockroom-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-xs text-slate-400">No items match this stock filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const st = getStockStatus(p);
+        const badge = st === 'Out of Stock'
+          ? 'bg-rose-50 text-rose-700 border border-rose-200'
+          : st === 'Low Stock'
+            ? 'bg-amber-50 text-amber-700 border border-amber-200'
+            : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        return `
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-3.5 px-5">
+              <div class="font-semibold text-slate-900">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(p.sku)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${escapeHtml(p.category)}</td>
+            <td class="py-3.5 px-4 text-right font-display font-bold ${p.stock <= 0 ? 'text-rose-600' : 'text-slate-900'}">${p.stock} ${escapeHtml(p.unit)}</td>
+            <td class="py-3.5 px-4 text-right text-xs font-medium text-slate-600">${p.sold || 0} ${escapeHtml(p.unit)}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${st === 'Out of Stock' ? 'Sold Out (0)' : st}</span>
+            </td>
+            <td class="py-3.5 px-5 text-right">
+              <button data-restock-id="${p.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-900 hover:text-white transition-colors">
+                + Restock
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-restock-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prod = state.products.find(x => x.id === btn.dataset.restockId);
+          if (!prod) return;
+          document.getElementById('restock-prod-id').value = prod.id;
+          document.getElementById('restock-prod-name').textContent = prod.name;
+          document.getElementById('restock-current-qty').textContent = `Current Stock Room Qty: ${prod.stock} ${prod.unit}`;
+          document.getElementById('restock-add-qty').value = 20;
+          openModal('modal-restock');
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mp-agencies-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup downloaded');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.getElementById('quick-add-product-btn').addEventListener('click', () => openProductModal());
+    document.getElementById('btn-open-product-modal').addEventListener('click', () => openProductModal());
+    document.getElementById('quick-add-collection-btn').addEventListener('click', () => openCollectionModal());
+    document.getElementById('btn-open-collection-modal').addEventListener('click', () => openCollectionModal());
+    document.getElementById('quick-new-bill-btn').addEventListener('click', () => switchTab('dashboard'));
+    document.getElementById('btn-open-party-modal').addEventListener('click', () => {
+      document.getElementById('form-party').reset();
+      openModal('modal-party');
+    });
+    document.getElementById('btn-inline-add-retailer').addEventListener('click', () => {
+      document.getElementById('form-party').reset();
+      document.getElementById('party-type').value = 'Retailer';
+      openModal('modal-party');
+    });
+
+    document.getElementById('kpi-oos-card').addEventListener('click', () => {
+      stockFilter = 'Out of Stock';
+      switchTab('stockroom');
+    });
+    document.getElementById('btn-filter-oos-quick').addEventListener('click', () => {
+      stockFilter = 'Out of Stock';
+      renderStockRoom();
+    });
+
+    document.getElementById('bill-product-search').addEventListener('input', renderBillingSection);
+    document.getElementById('bill-discount').addEventListener('input', renderCart);
+    document.getElementById('btn-clear-bill').addEventListener('click', () => {
+      cart = [];
+      renderCart();
+    });
+    document.getElementById('btn-complete-bill').addEventListener('click', completeBill);
+
+    document.getElementById('products-search').addEventListener('input', renderProductsTable);
+    document.getElementById('products-category-filter').addEventListener('change', renderProductsTable);
+    document.getElementById('party-type-filter').addEventListener('change', renderSuppliersSection);
+    document.getElementById('stock-search').addEventListener('input', renderStockRoom);
+
+    document.querySelectorAll('.stock-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stockFilter = btn.dataset.stockFilter;
+        renderStockRoom();
+      });
+    });
+
+    // Form: Product
+    document.getElementById('form-product').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('prod-id').value;
+      const payload = {
+        name: document.getElementById('prod-name').value.trim(),
+        sku: document.getElementById('prod-sku').value.trim() || 'MP-' + (100 + state.products.length + 1),
+        category: document.getElementById('prod-category').value.trim(),
+        unit: document.getElementById('prod-unit').value,
+        rate: Number(document.getElementById('prod-rate').value) || 0,
+        mrp: Number(document.getElementById('prod-mrp').value) || Number(document.getElementById('prod-rate').value) || 0,
+        stock: Math.max(0, parseInt(document.getElementById('prod-stock').value, 10) || 0),
+        threshold: Math.max(1, parseInt(document.getElementById('prod-threshold').value, 10) || 10)
+      };
+
+      if (id) {
+        const idx = state.products.findIndex(p => p.id === id);
+        if (idx !== -1) state.products[idx] = { ...state.products[idx], ...payload };
+        showToast('Product updated');
+      } else {
+        state.products.unshift({ id: 'p' + Date.now(), sold: 0, ...payload });
+        showToast('Product added to catalog');
+      }
+      saveState();
+      closeModal('modal-product');
+      renderAll();
+    });
+
+    // Form: Party (Supplier / Retailer)
+    document.getElementById('form-party').addEventListener('submit', e => {
+      e.preventDefault();
+      const newParty = {
+        id: 'pt' + Date.now(),
+        name: document.getElementById('party-name').value.trim(),
+        type: document.getElementById('party-type').value,
+        phone: document.getElementById('party-phone').value.trim(),
+        location: document.getElementById('party-location').value.trim(),
+        balance: Math.max(0, Number(document.getElementById('party-balance').value) || 0)
+      };
+      state.parties.unshift(newParty);
+      saveState();
+      closeModal('modal-party');
+      renderAll();
+      showToast(newParty.type + ' added');
+    });
+
+    // Form: Collection
+    document.getElementById('form-collection').addEventListener('submit', e => {
+      e.preventDefault();
+      const partyId = document.getElementById('col-party-id').value;
+      const amount = Math.max(0, Number(document.getElementById('col-amount').value) || 0);
+      const mode = document.getElementById('col-mode').value;
+      const date = document.getElementById('col-date').value;
+      const note = document.getElementById('col-note').value.trim();
+
+      const party = state.parties.find(p => p.id === partyId);
+      if (party) {
+        party.balance = Math.max(0, (party.balance || 0) - amount);
+      }
+
+      state.collections.unshift({ id: 'c' + Date.now(), partyId, amount, mode, date, note });
+      saveState();
+      closeModal('modal-collection');
+      renderAll();
+      showToast('Collection of ' + formatINR(amount) + ' recorded');
+    });
+
+    // Form: Restock
+    document.getElementById('form-restock').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('restock-prod-id').value;
+      const addQty = Math.max(1, parseInt(document.getElementById('restock-add-qty').value, 10) || 0);
+      const prod = state.products.find(p => p.id === id);
+      if (prod) {
+        prod.stock += addQty;
+        saveState();
+        closeModal('modal-restock');
+        renderAll();
+        showToast('Added ' + addQty + ' ' + prod.unit + ' to Stock Room');
+      }
+    });
+
+    document.getElementById('btn-print-invoice').addEventListener('click', () => window.print());
+    document.getElementById('btn-export-data').addEventListener('click', exportBackup);
+    document.getElementById('btn-mobile-export').addEventListener('click', exportBackup);
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      cart = [];
+      saveState();
+      renderAll();
+      showToast('Sample data restored');
+    });
+
+    function openSyncModal() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null');
+        if (saved && saved.config) {
+          document.getElementById('sync-workspace-id').value = saved.workspaceId || 'mp-agencies-main';
+          document.getElementById('sync-firebase-config').value = JSON.stringify(saved.config, null, 2);
+        }
+      } catch (e) {}
+      openModal('modal-sync');
+    }
+
+    document.getElementById('btn-live-sync').addEventListener('click', openSyncModal);
+    document.getElementById('btn-mobile-sync').addEventListener('click', openSyncModal);
+    document.getElementById('btn-disconnect-sync').addEventListener('click', disconnectLiveSync);
+    document.getElementById('form-sync').addEventListener('submit', e => {
+      e.preventDefault();
+      const wsId = document.getElementById('sync-workspace-id').value.trim() || 'mp-agencies-main';
+      const rawCfg = document.getElementById('sync-firebase-config').value.trim();
+      try {
+        const cfg = JSON.parse(rawCfg);
+        connectLiveSync(cfg, wsId, false);
+      } catch (err) {
+        showToast('Please paste valid JSON for Firebase Config');
+      }
+    });
+
+    // Initialize & auto-reconnect live sync if saved
+    switchTab('dashboard');
+    try {
+      const savedSync = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null');
+      if (savedSync && savedSync.config) {
+        connectLiveSync(savedSync.config, savedSync.workspaceId || 'mp-agencies-main', true);
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
