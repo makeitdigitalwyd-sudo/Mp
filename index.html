@@ -787,6 +787,15 @@
   <script>
     const STORAGE_KEY = 'mp_agencies_app_v1';
     const SYNC_CFG_KEY = 'mp_agencies_firebase_cfg_v1';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyD5CnhAFIrK47m1zLu7zyl3Rp_jMQiKfKY',
+      authDomain: 'mp-agencies.firebaseapp.com',
+      projectId: 'mp-agencies',
+      storageBucket: 'mp-agencies.firebasestorage.app',
+      messagingSenderId: '752512097975',
+      appId: '1:752512097975:web:05ff3aa9e872d77a07b732',
+      measurementId: 'G-7SM7F8WX9L'
+    };
     let firestoreDb = null;
     let firestoreUnsub = null;
     let liveSyncActive = false;
@@ -1767,10 +1776,9 @@
     function openSyncModal() {
       try {
         const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null');
-        if (saved && saved.config) {
-          document.getElementById('sync-workspace-id').value = saved.workspaceId || 'mp-agencies-main';
-          document.getElementById('sync-firebase-config').value = JSON.stringify(saved.config, null, 2);
-        }
+        const cfg = (saved && saved.config) ? saved.config : DEFAULT_FIREBASE_CONFIG;
+        document.getElementById('sync-workspace-id').value = (saved && saved.workspaceId) ? saved.workspaceId : 'mp-agencies-main';
+        document.getElementById('sync-firebase-config').value = JSON.stringify(cfg, null, 2);
       } catch (e) {}
       openModal('modal-sync');
     }
@@ -1790,14 +1798,16 @@
       }
     });
 
-    // Initialize & auto-reconnect live sync if saved
+    // Initialize & auto-connect live sync automatically on every device
     switchTab('dashboard');
     try {
       const savedSync = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null');
-      if (savedSync && savedSync.config) {
-        connectLiveSync(savedSync.config, savedSync.workspaceId || 'mp-agencies-main', true);
-      }
-    } catch (e) {}
+      const activeCfg = (savedSync && savedSync.config) ? savedSync.config : DEFAULT_FIREBASE_CONFIG;
+      const activeWs = (savedSync && savedSync.workspaceId) ? savedSync.workspaceId : 'mp-agencies-main';
+      connectLiveSync(activeCfg, activeWs, true);
+    } catch (e) {
+      connectLiveSync(DEFAULT_FIREBASE_CONFIG, 'mp-agencies-main', true);
+    }
   </script>
 </body>
 </html>
