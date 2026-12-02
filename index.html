@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MP Agencies — Wholesale Billing, Suppliers & Stock Room</title>
+  <title>MP Agencies — Wholesale Billing, Suppliers, Staff &amp; Stock Room</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -25,13 +25,11 @@
     h1, h2, h3, .font-display {
       font-family: var(--font-display);
     }
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
-    /* Print styles for A4 Wholesale Invoice */
     @media print {
       body * { visibility: hidden !important; }
       #print-invoice-area, #print-invoice-area * { visibility: visible !important; }
@@ -87,7 +85,7 @@
       <button data-tab="suppliers" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
         <span class="flex items-center gap-3">
           <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-          <span>Suppliers &amp; Collections</span>
+          <span>Suppliers &amp; Parties</span>
         </span>
         <span id="nav-badge-suppliers" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
       </button>
@@ -98,6 +96,13 @@
         </span>
         <span id="nav-badge-oos" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 hidden">0</span>
       </button>
+      <button data-tab="staff" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <span class="flex items-center gap-3">
+          <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i>
+          <span>Staff &amp; Expenses</span>
+        </span>
+        <span id="nav-badge-staff" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+      </button>
     </nav>
 
     <!-- Bottom Utility -->
@@ -105,7 +110,7 @@
       <button id="btn-live-sync" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200/80 text-slate-700 hover:bg-slate-100 transition-colors">
         <span class="flex items-center gap-2">
           <span id="sync-dot-desktop" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="sync-label-desktop">Local Mode</span>
+          <span id="sync-label-desktop">Connecting...</span>
         </span>
         <i data-lucide="wifi" class="w-3.5 h-3.5 text-slate-400"></i>
       </button>
@@ -134,7 +139,7 @@
     <div class="flex items-center gap-1.5">
       <button id="btn-mobile-sync" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">
         <span id="sync-dot-mobile" class="w-2 h-2 rounded-full bg-slate-400"></span>
-        <span id="sync-label-mobile">Local</span>
+        <span id="sync-label-mobile">Sync</span>
       </button>
       <button id="btn-mobile-export" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100" title="Export Backup">
         <i data-lucide="download" class="w-4 h-4"></i>
@@ -149,19 +154,23 @@
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 id="page-title" class="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Dashboard &amp; Billing</h1>
-          <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Create wholesale bills for retailers and monitor live business metrics.</p>
+          <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Create wholesale bills, track order stages, and monitor your daily ledger.</p>
         </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <button id="quick-add-product-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all shadow-2xs">
-            <i data-lucide="plus" class="w-4 h-4 text-slate-500"></i>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="quick-add-expense-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all shadow-2xs">
+            <i data-lucide="receipt-indian-rupee" class="w-3.5 h-3.5 text-rose-500"></i>
+            <span>Add Expense</span>
+          </button>
+          <button id="quick-add-collection-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all shadow-2xs">
+            <i data-lucide="indian-rupee" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Add Payment</span>
+          </button>
+          <button id="quick-add-product-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all shadow-2xs">
+            <i data-lucide="plus" class="w-3.5 h-3.5 text-slate-500"></i>
             <span>Add Product</span>
           </button>
-          <button id="quick-add-collection-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all shadow-2xs">
-            <i data-lucide="indian-rupee" class="w-4 h-4 text-emerald-600"></i>
-            <span>Add Collection</span>
-          </button>
-          <button id="quick-new-bill-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm">
-            <i data-lucide="receipt" class="w-4 h-4"></i>
+          <button id="quick-new-bill-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm">
+            <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
             <span>New Bill</span>
           </button>
         </div>
@@ -199,13 +208,13 @@
 
           <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock Room Units</span>
-              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
-                <i data-lucide="boxes" class="w-4 h-4"></i>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Expenses</span>
+              <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="car" class="w-4 h-4"></i>
               </span>
             </div>
-            <div id="kpi-stock-units" class="font-display text-2xl font-bold text-slate-900 mt-2.5">0</div>
-            <div id="kpi-stock-value" class="text-xs text-slate-500 mt-1">Across 0 products</div>
+            <div id="kpi-total-expenses" class="font-display text-2xl font-bold text-slate-900 mt-2.5">₹0</div>
+            <div id="kpi-expenses-note" class="text-xs text-slate-500 mt-1">Staff, travel &amp; operations</div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs cursor-pointer hover:border-rose-300 transition-colors" id="kpi-oos-card">
@@ -255,7 +264,7 @@
             <div class="p-5 space-y-4">
               <!-- Retailer Selection -->
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Retailer / Party</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Retailer / Customer</label>
                 <div class="flex gap-2">
                   <select id="bill-retailer-select" class="flex-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10"></select>
                   <button id="btn-inline-add-retailer" type="button" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium shrink-0" title="Add New Retailer">
@@ -266,20 +275,29 @@
 
               <!-- Cart Items -->
               <div class="border border-slate-100 rounded-xl overflow-hidden">
-                <div id="bill-cart-items" class="divide-y divide-slate-100 max-h-60 overflow-y-auto bg-slate-50/40"></div>
+                <div id="bill-cart-items" class="divide-y divide-slate-100 max-h-56 overflow-y-auto bg-slate-50/40"></div>
               </div>
 
-              <!-- Payment & Discount -->
-              <div class="grid grid-cols-2 gap-3">
+              <!-- Payment, Discount & Initial Stage -->
+              <div class="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">Discount (₹)</label>
-                  <input id="bill-discount" type="number" min="0" value="0" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400" />
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">Discount (₹)</label>
+                  <input id="bill-discount" type="number" min="0" value="0" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400" />
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">Payment Status</label>
-                  <select id="bill-payment-status" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400">
-                    <option value="Paid">Paid (Cash/UPI)</option>
-                    <option value="Credit">Credit (Pending)</option>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">Payment</label>
+                  <select id="bill-payment-status" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400">
+                    <option value="Paid">Paid</option>
+                    <option value="Credit">Credit</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">Order Stage</label>
+                  <select id="bill-initial-stage" class="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400">
+                    <option value="Pending">Pending</option>
+                    <option value="Packed">Packed</option>
+                    <option value="Dispatched">Dispatched</option>
+                    <option value="Delivered">Delivered</option>
                   </select>
                 </div>
               </div>
@@ -308,13 +326,73 @@
           </div>
         </div>
 
-        <!-- Recent Bills Table -->
+        <!-- Daily Ledger Card -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h2 class="font-display text-base font-bold text-slate-900">Recent Wholesale Bills</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Completed invoices automatically deducted from your Stock Room.</p>
+              <h2 class="font-display text-base font-bold text-slate-900">Daily Ledger</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Track daily sales, cash/UPI collections in, and staff/travel expenses out.</p>
             </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="ledger-date-filter" type="date" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none" />
+              <button id="btn-ledger-all-dates" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">All Dates</button>
+              <button id="btn-print-ledger" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Print Ledger</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Ledger Summary Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 bg-slate-50/50 border-b border-slate-100">
+            <div class="p-4">
+              <div class="text-[11px] font-semibold text-slate-400 uppercase">Billed Sales</div>
+              <div id="ledger-sum-sales" class="font-display text-lg font-bold text-slate-900 mt-0.5">₹0</div>
+            </div>
+            <div class="p-4">
+              <div class="text-[11px] font-semibold text-emerald-600 uppercase">Collections In (+)</div>
+              <div id="ledger-sum-in" class="font-display text-lg font-bold text-emerald-600 mt-0.5">₹0</div>
+            </div>
+            <div class="p-4">
+              <div class="text-[11px] font-semibold text-rose-600 uppercase">Expenses Out (-)</div>
+              <div id="ledger-sum-out" class="font-display text-lg font-bold text-rose-600 mt-0.5">₹0</div>
+            </div>
+            <div class="p-4">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase">Net Cash Flow</div>
+              <div id="ledger-sum-net" class="font-display text-lg font-bold text-slate-900 mt-0.5">₹0</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-80 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-2.5 px-5">Date</th>
+                  <th class="py-2.5 px-4">Type</th>
+                  <th class="py-2.5 px-4">Party / Staff / Details</th>
+                  <th class="py-2.5 px-4">Mode / Status</th>
+                  <th class="py-2.5 px-5 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="daily-ledger-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Bills & Order Stage Tracking Table -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-base font-bold text-slate-900">Recent Wholesale Bills &amp; Order Stages</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Update packing and delivery stage in real time for every order.</p>
+            </div>
+            <select id="bills-stage-filter" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none w-fit">
+              <option value="All">All Stages</option>
+              <option value="Pending">Pending</option>
+              <option value="Packed">Packed</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Delivered">Delivered</option>
+            </select>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -324,7 +402,8 @@
                   <th class="py-3 px-4">Date</th>
                   <th class="py-3 px-4">Retailer</th>
                   <th class="py-3 px-4">Items</th>
-                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Order Stage</th>
+                  <th class="py-3 px-4">Payment</th>
                   <th class="py-3 px-4 text-right">Amount</th>
                   <th class="py-3 px-5 text-right">Action</th>
                 </tr>
@@ -377,9 +456,8 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW 3: SUPPLIERS & COLLECTIONS ==================== -->
+      <!-- ==================== VIEW 3: SUPPLIERS & PARTIES ==================== -->
       <section id="view-suppliers" class="view-section hidden space-y-6">
-        <!-- Summary Strip -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
             <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Suppliers &amp; Retailers</div>
@@ -387,7 +465,7 @@
             <div id="party-kpi-breakdown" class="text-xs text-slate-500 mt-1">0 Suppliers · 0 Retailers</div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Collections Recorded</div>
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Payments Recorded</div>
             <div id="party-kpi-collected" class="font-display text-2xl font-bold text-emerald-600 mt-2">₹0</div>
             <div class="text-xs text-slate-500 mt-1">Payments collected &amp; settled</div>
           </div>
@@ -404,7 +482,7 @@
             <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="font-display text-base font-bold text-slate-900">Suppliers &amp; Retailers</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Add suppliers or wholesale retailers and manage their balances.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Click any party to view full business history, print custom statements, or edit.</p>
               </div>
               <div class="flex items-center gap-2">
                 <select id="party-type-filter" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
@@ -414,7 +492,7 @@
                 </select>
                 <button id="btn-open-party-modal" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all">
                   <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                  <span>Add Name</span>
+                  <span>Add Party</span>
                 </button>
               </div>
             </div>
@@ -427,21 +505,20 @@
             <div class="p-5 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <h2 class="font-display text-base font-bold text-slate-900">Collections &amp; Payments</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Recent collections added for suppliers &amp; retailers.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Select any retailer or supplier to record a payment.</p>
               </div>
               <button id="btn-open-collection-modal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-all">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>Add Collection</span>
+                <span>Add Payment</span>
               </button>
             </div>
-            <div id="collections-list" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto"></div>
+            <div id="collections-list" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto"></div>
           </div>
         </div>
       </section>
 
       <!-- ==================== VIEW 4: STOCK ROOM ==================== -->
       <section id="view-stockroom" class="view-section hidden space-y-6">
-        <!-- Stock Status Summary -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
             <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Items (SKUs)</div>
@@ -461,7 +538,6 @@
           </div>
         </div>
 
-        <!-- Sold Out Alert Banner (shown when any item is out of stock) -->
         <div id="stock-oos-banner" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-start gap-3">
             <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -477,7 +553,6 @@
           </button>
         </div>
 
-        <!-- Stock Room Table -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="flex items-center gap-2 flex-wrap" id="stock-filter-pills">
@@ -486,9 +561,15 @@
               <button data-stock-filter="Low Stock" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">Low Stock</button>
               <button data-stock-filter="Out of Stock" class="stock-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">Sold Out (Out of Stock)</button>
             </div>
-            <div class="relative">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="stock-search" type="text" placeholder="Search stock room..." class="pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400 w-full md:w-56" />
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="stock-search" type="text" placeholder="Search stock room..." class="pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-400 w-full md:w-48" />
+              </div>
+              <button id="btn-print-stock" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 shrink-0">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Print Stock</span>
+              </button>
             </div>
           </div>
 
@@ -510,26 +591,98 @@
         </div>
       </section>
 
+      <!-- ==================== VIEW 5: STAFF & EXPENSES ==================== -->
+      <section id="view-staff" class="view-section hidden space-y-6">
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Staff Members</div>
+            <div id="staff-kpi-count" class="font-display text-2xl font-bold text-slate-900 mt-2">0</div>
+            <div class="text-xs text-slate-500 mt-1">Sales, delivery &amp; stock team</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Travel Allowances Paid</div>
+            <div id="staff-kpi-travel" class="font-display text-2xl font-bold text-indigo-600 mt-2">₹0</div>
+            <div class="text-xs text-slate-500 mt-1">Route TA &amp; fuel allowances</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Business Expenses</div>
+            <div id="staff-kpi-expenses" class="font-display text-2xl font-bold text-rose-600 mt-2">₹0</div>
+            <div class="text-xs text-slate-500 mt-1">Salaries, travel &amp; operations</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Staff Profiles Directory -->
+          <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display text-base font-bold text-slate-900">Staff Profiles</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Manage staff, roles, salaries &amp; travel allowances.</p>
+              </div>
+              <button id="btn-open-staff-modal" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                <span>Add Staff</span>
+              </button>
+            </div>
+            <div id="staff-list" class="divide-y divide-slate-100"></div>
+          </div>
+
+          <!-- Expense Tracker (Staff & Travel Allowance) -->
+          <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-base font-bold text-slate-900">Expense Tracker</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Record travel allowances, staff salaries, fuel, and warehouse costs.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="expense-category-filter" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none">
+                  <option value="All">All Categories</option>
+                  <option value="Travel Allowance">Travel Allowance</option>
+                  <option value="Staff Salary">Staff Salary</option>
+                  <option value="Fuel & Logistics">Fuel &amp; Logistics</option>
+                  <option value="Warehouse & Rent">Warehouse &amp; Rent</option>
+                  <option value="Other">Other</option>
+                </select>
+                <button id="btn-print-expenses" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Print</span>
+                </button>
+                <button id="btn-open-expense-modal" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Add Expense</span>
+                </button>
+              </div>
+            </div>
+            <div id="expenses-list" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
     </div>
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around h-16 px-2" id="mobile-nav">
-    <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg">
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around h-16 px-1" id="mobile-nav">
+    <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium px-2 py-1 rounded-lg">
       <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
       <span>Billing</span>
     </button>
-    <button data-tab="products" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg">
+    <button data-tab="products" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium px-2 py-1 rounded-lg">
       <i data-lucide="package" class="w-5 h-5"></i>
       <span>Products</span>
     </button>
-    <button data-tab="suppliers" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg">
+    <button data-tab="suppliers" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium px-2 py-1 rounded-lg">
       <i data-lucide="users" class="w-5 h-5"></i>
-      <span>Suppliers</span>
+      <span>Parties</span>
     </button>
-    <button data-tab="stockroom" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg">
+    <button data-tab="stockroom" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium px-2 py-1 rounded-lg">
       <i data-lucide="warehouse" class="w-5 h-5"></i>
-      <span>Stock Room</span>
+      <span>Stock</span>
+    </button>
+    <button data-tab="staff" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium px-2 py-1 rounded-lg">
+      <i data-lucide="briefcase" class="w-5 h-5"></i>
+      <span>Staff</span>
     </button>
   </nav>
 
@@ -606,16 +759,17 @@
     </div>
   </div>
 
-  <!-- Supplier / Retailer Modal -->
+  <!-- Supplier / Retailer Modal (Add & Edit) -->
   <div id="modal-party" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-display font-bold text-base text-slate-900">Add Supplier or Retailer</h3>
+        <h3 id="modal-party-title" class="font-display font-bold text-base text-slate-900">Add Supplier or Retailer</h3>
         <button data-close-modal="modal-party" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form id="form-party" class="p-6 space-y-4">
+        <input type="hidden" id="party-id" />
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Party Name *</label>
           <input id="party-name" type="text" required placeholder="e.g., Malabar Supermart" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
@@ -624,8 +778,8 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Type *</label>
             <select id="party-type" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none">
+              <option value="Retailer">Retailer (Customer)</option>
               <option value="Supplier">Supplier (Vendor)</option>
-              <option value="Retailer">Retailer (Buyer)</option>
             </select>
           </div>
           <div>
@@ -639,8 +793,8 @@
             <input id="party-location" type="text" placeholder="Kochi, Kerala" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Opening Balance (₹)</label>
-            <input id="party-balance" type="number" min="0" value="0" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Balance (₹)</label>
+            <input id="party-balance" type="number" min="0" step="0.01" value="0" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
           </div>
         </div>
         <div class="pt-2 flex justify-end gap-2">
@@ -651,18 +805,144 @@
     </div>
   </div>
 
-  <!-- Add Collection Modal -->
+  <!-- Customer / Party Full Profile Modal -->
+  <div id="modal-party-profile" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="profile-avatar" class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-display font-bold text-base shrink-0">M</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 id="profile-name" class="font-display font-bold text-base text-slate-900 truncate">Customer Profile</h3>
+              <span id="profile-type-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Retailer</span>
+            </div>
+            <p id="profile-meta" class="text-xs text-slate-500 truncate"></p>
+          </div>
+        </div>
+        <button data-close-modal="modal-party-profile" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <!-- Profile KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Business Volume</div>
+            <div id="profile-total-business" class="font-display text-xl font-bold text-slate-900 mt-1">₹0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/70">
+            <div class="text-[11px] font-semibold text-emerald-700 uppercase">Total Payments Made</div>
+            <div id="profile-total-paid" class="font-display text-xl font-bold text-emerald-700 mt-1">₹0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/70">
+            <div class="text-[11px] font-semibold text-amber-700 uppercase">Current Balance</div>
+            <div id="profile-balance" class="font-display text-xl font-bold text-amber-700 mt-1">₹0</div>
+          </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="profile-btn-add-payment" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">
+            <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i>
+            <span>Add Payment for This Customer</span>
+          </button>
+          <button id="profile-btn-custom-print" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Customized Print Statement</span>
+          </button>
+          <button id="profile-btn-edit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span>Edit Party</span>
+          </button>
+          <button id="profile-btn-delete" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 ml-auto">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Delete Party</span>
+          </button>
+        </div>
+
+        <!-- Business History: Bills & Payments -->
+        <div class="space-y-4">
+          <div>
+            <h4 class="font-display text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Bills &amp; Orders</h4>
+            <div id="profile-bills-list" class="border border-slate-200/80 rounded-xl divide-y divide-slate-100 overflow-hidden"></div>
+          </div>
+          <div>
+            <h4 class="font-display text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Payments &amp; Collections</h4>
+            <div id="profile-payments-list" class="border border-slate-200/80 rounded-xl divide-y divide-slate-100 overflow-hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customized Print Statement Modal -->
+  <div id="modal-custom-print" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-slate-900">Customized Print Options</h3>
+        <button data-close-modal="modal-custom-print" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-custom-print" class="p-6 space-y-4">
+        <input type="hidden" id="cp-party-id" />
+        <div class="text-xs text-slate-500">Choose what to include in the statement for <strong id="cp-party-name" class="text-slate-900"></strong>:</div>
+        <div class="space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+          <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
+            <input id="cp-inc-summary" type="checkbox" checked class="rounded border-slate-300 text-slate-900" />
+            <span>Include Business &amp; Balance Summary</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
+            <input id="cp-inc-bills" type="checkbox" checked class="rounded border-slate-300 text-slate-900" />
+            <span>Include Bills / Invoices</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
+            <input id="cp-inc-stages" type="checkbox" checked class="rounded border-slate-300 text-slate-900" />
+            <span>Include Order Packing / Delivery Stage</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
+            <input id="cp-inc-payments" type="checkbox" checked class="rounded border-slate-300 text-slate-900" />
+            <span>Include Payments &amp; Collections History</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">From Date (Optional)</label>
+            <input id="cp-date-from" type="date" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">To Date (Optional)</label>
+            <input id="cp-date-to" type="date" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Custom Header / Note on Print</label>
+          <input id="cp-custom-note" type="text" placeholder="e.g., Please settle pending balance by Friday" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-custom-print" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Preview &amp; Print</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Collection / Payment Modal -->
   <div id="modal-collection" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-display font-bold text-base text-slate-900">Record Collection / Payment</h3>
+        <h3 class="font-display font-bold text-base text-slate-900">Record Payment / Collection</h3>
         <button data-close-modal="modal-collection" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form id="form-collection" class="p-6 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Select Supplier / Retailer *</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Going To Customer / Retailer / Supplier *</label>
           <select id="col-party-id" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none"></select>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -690,7 +970,116 @@
         </div>
         <div class="pt-2 flex justify-end gap-2">
           <button type="button" data-close-modal="modal-collection" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Save Collection</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Save Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Staff Profile Modal (Add / Edit) -->
+  <div id="modal-staff" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-staff-title" class="font-display font-bold text-base text-slate-900">Add Staff Profile</h3>
+        <button data-close-modal="modal-staff" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-staff" class="p-6 space-y-4">
+        <input type="hidden" id="staff-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Staff Name *</label>
+          <input id="staff-name" type="text" required placeholder="e.g., Rahul Menon" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Role *</label>
+            <select id="staff-role" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none">
+              <option value="Salesman">Salesman</option>
+              <option value="Delivery Driver">Delivery Driver</option>
+              <option value="Stock Keeper">Stock Keeper</option>
+              <option value="Billing &amp; Accounts">Billing &amp; Accounts</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label>
+            <input id="staff-phone" type="text" placeholder="+91 98470 00000" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Monthly Salary (₹)</label>
+            <input id="staff-salary" type="number" min="0" value="15000" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Daily Travel Allowance (₹)</label>
+            <input id="staff-ta" type="number" min="0" value="250" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Assigned Route / Area</label>
+          <input id="staff-route" type="text" placeholder="e.g., Ernakulam - Aluva Route" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-staff" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Save Staff</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Expense Modal -->
+  <div id="modal-expense" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-slate-900">Record Business Expense</h3>
+        <button data-close-modal="modal-expense" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-expense" class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category *</label>
+            <select id="exp-category" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none">
+              <option value="Travel Allowance">Travel Allowance</option>
+              <option value="Staff Salary">Staff Salary</option>
+              <option value="Fuel & Logistics">Fuel &amp; Logistics</option>
+              <option value="Warehouse & Rent">Warehouse &amp; Rent</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Staff Member (Optional)</label>
+            <select id="exp-staff-id" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹) *</label>
+            <input id="exp-amount" type="number" min="1" step="0.01" required placeholder="0" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
+            <select id="exp-mode" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Date *</label>
+          <input id="exp-date" type="date" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Note / Details</label>
+          <input id="exp-note" type="text" placeholder="e.g., Aluva delivery route travel allowance" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-expense" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">Save Expense</button>
         </div>
       </form>
     </div>
@@ -723,13 +1112,32 @@
     </div>
   </div>
 
-  <!-- Invoice Print / Preview Modal -->
+  <!-- Confirmation Modal (Replaces browser confirm) -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-display font-bold text-base text-slate-900">Confirm Action</h3>
+          <p id="confirm-msg" class="text-xs text-slate-500 mt-1">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" data-close-modal="modal-confirm" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button type="button" id="btn-confirm-ok" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Universal Print Preview Modal -->
   <div id="modal-invoice" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between no-print">
-        <h3 class="font-display font-bold text-base text-slate-900">Wholesale Invoice Preview</h3>
+        <h3 id="print-modal-title" class="font-display font-bold text-base text-slate-900">Print Preview</h3>
         <div class="flex items-center gap-2">
-          <button id="btn-print-invoice" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">
+          <button id="btn-print-invoice" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
             <span>Print / Save PDF</span>
           </button>
@@ -756,16 +1164,15 @@
       </div>
       <form id="form-sync" class="p-6 space-y-4">
         <div id="sync-status-banner" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-          Connect your Firebase Firestore project to sync bills, products, suppliers, and Stock Room quantities live across all devices.
+          Your MP Agencies Firebase database is connected automatically across all devices using the same Store ID.
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Store / Workspace ID *</label>
           <input id="sync-workspace-id" type="text" required value="mp-agencies-main" placeholder="mp-agencies-main" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500" />
-          <p class="text-[11px] text-slate-400 mt-1">Use the same Store ID on every phone or PC to share live updates.</p>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Firebase Config JSON *</label>
-          <textarea id="sync-firebase-config" rows="4" required placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}' class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500"></textarea>
+          <textarea id="sync-firebase-config" rows="4" required class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:border-slate-500"></textarea>
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
           <button type="button" id="btn-disconnect-sync" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100">Disconnect</button>
@@ -796,11 +1203,14 @@
       appId: '1:752512097975:web:05ff3aa9e872d77a07b732',
       measurementId: 'G-7SM7F8WX9L'
     };
+
     let firestoreDb = null;
     let firestoreUnsub = null;
     let liveSyncActive = false;
     let currentWorkspaceId = 'mp-agencies-main';
     let isApplyingRemote = false;
+
+    const TODAY = new Date().toISOString().slice(0, 10);
 
     const DEFAULT_DATA = {
       products: [
@@ -821,14 +1231,14 @@
         { id: 'pt5', name: 'City Center Provision Store', type: 'Retailer', phone: '+91 96330 77881', location: 'Kakkanad', balance: 0 }
       ],
       collections: [
-        { id: 'c1', partyId: 'pt3', amount: 12000, mode: 'UPI', date: '2026-11-28', note: 'Weekly route collection' },
-        { id: 'c2', partyId: 'pt1', amount: 15000, mode: 'Bank Transfer', date: '2026-11-27', note: 'Stock settlement #402' },
-        { id: 'c3', partyId: 'pt4', amount: 6500, mode: 'Cash', date: '2026-11-26', note: 'Counter payment' }
+        { id: 'c1', partyId: 'pt3', amount: 12000, mode: 'UPI', date: TODAY, note: 'Weekly route collection' },
+        { id: 'c2', partyId: 'pt1', amount: 15000, mode: 'Bank Transfer', date: TODAY, note: 'Stock settlement #402' },
+        { id: 'c3', partyId: 'pt4', amount: 6500, mode: 'Cash', date: '2026-11-30', note: 'Counter payment' }
       ],
       bills: [
         {
           id: 'INV-1001',
-          date: '2026-11-29',
+          date: '2026-11-30',
           retailerId: 'pt3',
           retailerName: 'Malabar Supermart',
           items: [
@@ -838,11 +1248,12 @@
           subtotal: 6850,
           discount: 150,
           total: 6700,
-          status: 'Paid'
+          status: 'Paid',
+          stage: 'Delivered'
         },
         {
           id: 'INV-1002',
-          date: '2026-11-30',
+          date: TODAY,
           retailerId: 'pt4',
           retailerName: 'Green Valley Minimart',
           items: [
@@ -851,8 +1262,18 @@
           subtotal: 4740,
           discount: 0,
           total: 4740,
-          status: 'Credit'
+          status: 'Credit',
+          stage: 'Packed'
         }
+      ],
+      staff: [
+        { id: 'st1', name: 'Rahul Menon', role: 'Salesman', phone: '+91 98460 22334', salary: 18000, dailyTA: 300, route: 'Aluva - Angamaly' },
+        { id: 'st2', name: 'Arun Kumar', role: 'Delivery Driver', phone: '+91 94462 77889', salary: 16500, dailyTA: 350, route: 'Ernakulam City' },
+        { id: 'st3', name: 'Faisal K', role: 'Stock Keeper', phone: '+91 97441 55660', salary: 15000, dailyTA: 0, route: 'Main Stock Room' }
+      ],
+      expenses: [
+        { id: 'ex1', category: 'Travel Allowance', staffId: 'st1', amount: 300, mode: 'Cash', date: TODAY, note: 'Aluva route daily TA' },
+        { id: 'ex2', category: 'Fuel & Logistics', staffId: 'st2', amount: 1200, mode: 'UPI', date: TODAY, note: 'Delivery van diesel' }
       ],
       nextInvoiceNum: 1003
     };
@@ -861,7 +1282,10 @@
     let activeTab = 'dashboard';
     let billCategory = 'All';
     let stockFilter = 'All';
-    let cart = []; // { productId, name, rate, unit, qty }
+    let ledgerDateFilter = TODAY;
+    let cart = [];
+    let activeProfilePartyId = null;
+    let pendingConfirmCallback = null;
 
     function loadState() {
       try {
@@ -869,6 +1293,11 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.parties)) {
+            if (!Array.isArray(parsed.staff)) parsed.staff = JSON.parse(JSON.stringify(DEFAULT_DATA.staff));
+            if (!Array.isArray(parsed.expenses)) parsed.expenses = JSON.parse(JSON.stringify(DEFAULT_DATA.expenses));
+            if (Array.isArray(parsed.bills)) {
+              parsed.bills = parsed.bills.map(b => ({ stage: 'Pending', ...b }));
+            }
             return parsed;
           }
         }
@@ -887,6 +1316,8 @@
             parties: state.parties,
             collections: state.collections,
             bills: state.bills,
+            staff: state.staff,
+            expenses: state.expenses,
             nextInvoiceNum: state.nextInvoiceNum,
             updatedAt: Date.now()
           }).catch(() => {
@@ -917,6 +1348,7 @@
     function connectLiveSync(configObj, workspaceId, silent = false) {
       try {
         if (typeof firebase === 'undefined') {
+          updateSyncUI(false, 'Local Mode');
           if (!silent) showToast('Firebase SDK not loaded. Check internet connection.');
           return;
         }
@@ -936,11 +1368,16 @@
                 products: data.products,
                 parties: data.parties || [],
                 collections: data.collections || [],
-                bills: data.bills || [],
+                bills: (data.bills || []).map(b => ({ stage: 'Pending', ...b })),
+                staff: Array.isArray(data.staff) ? data.staff : state.staff,
+                expenses: Array.isArray(data.expenses) ? data.expenses : state.expenses,
                 nextInvoiceNum: data.nextInvoiceNum || 1001
               };
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
               renderAll();
+              if (activeProfilePartyId && !document.getElementById('modal-party-profile').classList.contains('hidden')) {
+                renderPartyProfile(activeProfilePartyId);
+              }
               isApplyingRemote = false;
             }
           } else {
@@ -978,6 +1415,15 @@
       return '₹' + val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function showToast(msg) {
       const toast = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
@@ -1002,16 +1448,24 @@
       el.classList.remove('flex');
     }
 
+    function askConfirm(title, msg, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      pendingConfirmCallback = onConfirm;
+      openModal('modal-confirm');
+    }
+
     function switchTab(tab) {
       activeTab = tab;
       document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
       document.getElementById('view-' + tab).classList.remove('hidden');
 
       const titles = {
-        dashboard: ['Dashboard & Billing', 'Create wholesale bills for retailers and monitor live business metrics.'],
+        dashboard: ['Dashboard & Billing', 'Create wholesale bills, track order stages, and monitor your daily ledger.'],
         products: ['Products & Catalog', 'Enter your product list, manage wholesale rates, and send items to billing.'],
-        suppliers: ['Suppliers & Collections', 'Add suppliers and wholesale retailers, track balances, and record collections.'],
-        stockroom: ['Stock Room', 'Track exact quantities in your stock room, total units sold, and out-of-stock alerts.']
+        suppliers: ['Suppliers & Parties', 'Add, edit, or cancel suppliers & retailers, view customer history, and record payments.'],
+        stockroom: ['Stock Room', 'Track exact quantities in your stock room, total units sold, and out-of-stock alerts.'],
+        staff: ['Staff & Expenses', 'Manage staff profiles, travel allowances, salaries, and daily operational expenses.']
       };
       document.getElementById('page-title').textContent = titles[tab][0];
       document.getElementById('page-subtitle').textContent = titles[tab][1];
@@ -1026,8 +1480,8 @@
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.className = isActive
-          ? 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-lg text-slate-900'
-          : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg text-slate-400';
+          ? 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-lg text-slate-900'
+          : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium px-2 py-1 rounded-lg text-slate-400';
       });
 
       renderAll();
@@ -1039,20 +1493,32 @@
       return 'In Stock';
     }
 
+    function getStageBadgeClass(stage) {
+      switch (stage) {
+        case 'Delivered': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'Dispatched': return 'bg-sky-50 text-sky-700 border-sky-200';
+        case 'Packed': return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        default: return 'bg-amber-50 text-amber-700 border-amber-200';
+      }
+    }
+
     function renderAll() {
       renderNavBadges();
       renderKPIs();
       renderBillingSection();
+      renderDailyLedger();
       renderRecentBills();
       renderProductsTable();
       renderSuppliersSection();
       renderStockRoom();
+      renderStaffAndExpenses();
       if (window.lucide) lucide.createIcons();
     }
 
     function renderNavBadges() {
       document.getElementById('nav-badge-products').textContent = state.products.length;
       document.getElementById('nav-badge-suppliers').textContent = state.parties.length;
+      document.getElementById('nav-badge-staff').textContent = state.staff.length;
       const oosCount = state.products.filter(p => p.stock <= 0).length;
       const oosBadge = document.getElementById('nav-badge-oos');
       if (oosCount > 0) {
@@ -1069,7 +1535,7 @@
       const pendingRetailers = state.parties
         .filter(p => p.type === 'Retailer')
         .reduce((acc, p) => acc + (p.balance || 0), 0);
-      const totalUnits = state.products.reduce((acc, p) => acc + (p.stock || 0), 0);
+      const totalExp = state.expenses.reduce((acc, e) => acc + (e.amount || 0), 0);
       const oosCount = state.products.filter(p => p.stock <= 0).length;
       const lowCount = state.products.filter(p => p.stock > 0 && p.stock <= (p.threshold || 10)).length;
 
@@ -1077,8 +1543,8 @@
       document.getElementById('kpi-bills-count').textContent = state.bills.length + ' invoices generated';
       document.getElementById('kpi-collections').textContent = formatINR(totalCollected);
       document.getElementById('kpi-pending-receivables').textContent = formatINR(pendingRetailers) + ' pending from retailers';
-      document.getElementById('kpi-stock-units').textContent = totalUnits.toLocaleString('en-IN');
-      document.getElementById('kpi-stock-value').textContent = 'Across ' + state.products.length + ' products';
+      document.getElementById('kpi-total-expenses').textContent = formatINR(totalExp);
+      document.getElementById('kpi-expenses-note').textContent = state.expenses.length + ' expense entries';
       document.getElementById('kpi-oos-count').textContent = oosCount;
       document.getElementById('kpi-low-stock-note').textContent = lowCount + ' items running low';
     }
@@ -1086,7 +1552,6 @@
     function renderBillingSection() {
       document.getElementById('bill-invoice-number').textContent = 'Invoice #INV-' + state.nextInvoiceNum;
 
-      // Category pills
       const categories = ['All', ...new Set(state.products.map(p => p.category))];
       const pillsEl = document.getElementById('bill-category-pills');
       pillsEl.innerHTML = categories.map(cat => {
@@ -1101,7 +1566,6 @@
         });
       });
 
-      // Product picker grid
       const query = (document.getElementById('bill-product-search').value || '').toLowerCase();
       const filtered = state.products.filter(p => {
         const matchCat = billCategory === 'All' || p.category === billCategory;
@@ -1139,7 +1603,6 @@
         });
       }
 
-      // Retailer dropdown
       const retailerSelect = document.getElementById('bill-retailer-select');
       const prevVal = retailerSelect.value;
       const retailers = state.parties.filter(p => p.type === 'Retailer');
@@ -1243,11 +1706,11 @@
       const party = state.parties.find(p => p.id === retailerId);
       const retailerName = party ? party.name : 'Walk-in Retailer';
       const status = document.getElementById('bill-payment-status').value;
+      const stage = document.getElementById('bill-initial-stage').value || 'Pending';
       const subtotal = cart.reduce((acc, item) => acc + item.rate * item.qty, 0);
       const discount = Math.max(0, Number(document.getElementById('bill-discount').value) || 0);
       const total = Math.max(0, subtotal - discount);
 
-      // Deduct stock & increment sold
       cart.forEach(item => {
         const prod = state.products.find(p => p.id === item.productId);
         if (prod) {
@@ -1256,7 +1719,6 @@
         }
       });
 
-      // If Credit and party exists, add to balance
       if (status === 'Credit' && party) {
         party.balance = (party.balance || 0) + total;
       }
@@ -1272,7 +1734,8 @@
         subtotal,
         discount,
         total,
-        status
+        status,
+        stage
       };
       state.bills.unshift(bill);
 
@@ -1284,27 +1747,143 @@
       openInvoiceModal(bill);
     }
 
-    function renderRecentBills() {
-      const tbody = document.getElementById('recent-bills-tbody');
-      if (state.bills.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">No bills recorded yet.</td></tr>`;
+    function getLedgerEntries(dateFilter) {
+      const entries = [];
+      state.bills.forEach(b => {
+        if (!dateFilter || b.date === dateFilter) {
+          entries.push({
+            date: b.date,
+            type: 'Sale Bill',
+            badge: 'bg-indigo-50 text-indigo-700',
+            detail: `${b.id} — ${b.retailerName}`,
+            sub: `${b.items.length} item(s) · Stage: ${b.stage || 'Pending'}`,
+            mode: b.status,
+            amount: b.total,
+            flow: b.status === 'Paid' ? 'in' : 'credit'
+          });
+        }
+      });
+      state.collections.forEach(c => {
+        if (!dateFilter || c.date === dateFilter) {
+          const p = state.parties.find(x => x.id === c.partyId);
+          entries.push({
+            date: c.date,
+            type: 'Collection',
+            badge: 'bg-emerald-50 text-emerald-700',
+            detail: p ? p.name : 'Party Payment',
+            sub: c.note || 'Payment recorded',
+            mode: c.mode,
+            amount: c.amount,
+            flow: 'in'
+          });
+        }
+      });
+      state.expenses.forEach(e => {
+        if (!dateFilter || e.date === dateFilter) {
+          const st = state.staff.find(x => x.id === e.staffId);
+          entries.push({
+            date: e.date,
+            type: 'Expense',
+            badge: 'bg-rose-50 text-rose-700',
+            detail: `${e.category}${st ? ' (' + st.name + ')' : ''}`,
+            sub: e.note || 'Business expense',
+            mode: e.mode,
+            amount: e.amount,
+            flow: 'out'
+          });
+        }
+      });
+      entries.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      return entries;
+    }
+
+    function renderDailyLedger() {
+      const dateInput = document.getElementById('ledger-date-filter');
+      if (ledgerDateFilter && dateInput.value !== ledgerDateFilter) {
+        dateInput.value = ledgerDateFilter;
+      }
+      const entries = getLedgerEntries(ledgerDateFilter);
+
+      const sumSales = entries.filter(e => e.type === 'Sale Bill').reduce((a, e) => a + (e.amount || 0), 0);
+      const sumIn = entries.filter(e => e.flow === 'in').reduce((a, e) => a + (e.amount || 0), 0);
+      const sumOut = entries.filter(e => e.flow === 'out').reduce((a, e) => a + (e.amount || 0), 0);
+      const net = sumIn - sumOut;
+
+      document.getElementById('ledger-sum-sales').textContent = formatINR(sumSales);
+      document.getElementById('ledger-sum-in').textContent = formatINR(sumIn);
+      document.getElementById('ledger-sum-out').textContent = formatINR(sumOut);
+      const netEl = document.getElementById('ledger-sum-net');
+      netEl.textContent = (net < 0 ? '-' : '') + formatINR(Math.abs(net));
+      netEl.className = 'font-display text-lg font-bold mt-0.5 ' + (net >= 0 ? 'text-emerald-700' : 'text-rose-600');
+
+      const tbody = document.getElementById('daily-ledger-tbody');
+      if (entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No ledger entries for ${ledgerDateFilter ? escapeHtml(ledgerDateFilter) : 'any date'}.</td></tr>`;
         return;
       }
-      tbody.innerHTML = state.bills.map(b => `
+
+      tbody.innerHTML = entries.map(e => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-5 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(e.date)}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${e.badge}">${escapeHtml(e.type)}</span></td>
+          <td class="py-3 px-4">
+            <div class="font-medium text-slate-900 text-xs sm:text-sm">${escapeHtml(e.detail)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(e.sub)}</div>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(e.mode)}</td>
+          <td class="py-3 px-5 text-right font-semibold whitespace-nowrap ${e.flow === 'out' ? 'text-rose-600' : e.flow === 'in' ? 'text-emerald-600' : 'text-slate-700'}">
+            ${e.flow === 'out' ? '- ' : e.flow === 'in' ? '+ ' : ''}${formatINR(e.amount)}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRecentBills() {
+      const tbody = document.getElementById('recent-bills-tbody');
+      const stageFilter = document.getElementById('bills-stage-filter').value;
+      const list = state.bills.filter(b => stageFilter === 'All' || (b.stage || 'Pending') === stageFilter);
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">No bills match this stage.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(b => {
+        const st = b.stage || 'Pending';
+        return `
         <tr class="hover:bg-slate-50/70 transition-colors">
           <td class="py-3.5 px-5 font-semibold text-slate-900">${escapeHtml(b.id)}</td>
-          <td class="py-3.5 px-4 text-slate-500 text-xs">${escapeHtml(b.date)}</td>
+          <td class="py-3.5 px-4 text-slate-500 text-xs whitespace-nowrap">${escapeHtml(b.date)}</td>
           <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(b.retailerName)}</td>
           <td class="py-3.5 px-4 text-xs text-slate-500">${b.items.length} item(s)</td>
+          <td class="py-3.5 px-4">
+            <select data-bill-stage="${b.id}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer focus:outline-none ${getStageBadgeClass(st)}">
+              <option value="Pending" ${st === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Packed" ${st === 'Packed' ? 'selected' : ''}>Packed</option>
+              <option value="Dispatched" ${st === 'Dispatched' ? 'selected' : ''}>Dispatched</option>
+              <option value="Delivered" ${st === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+          </td>
           <td class="py-3.5 px-4">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${b.status === 'Paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${escapeHtml(b.status)}</span>
           </td>
           <td class="py-3.5 px-4 text-right font-semibold text-slate-900">${formatINR(b.total)}</td>
-          <td class="py-3.5 px-5 text-right">
-            <button data-view-bill="${b.id}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">View / Print</button>
+          <td class="py-3.5 px-5 text-right whitespace-nowrap">
+            <button data-view-bill="${b.id}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Print</button>
           </td>
         </tr>
-      `).join('');
+      `}).join('');
+
+      tbody.querySelectorAll('[data-bill-stage]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const bill = state.bills.find(x => x.id === sel.dataset.billStage);
+          if (bill) {
+            bill.stage = sel.value;
+            saveState();
+            renderAll();
+            showToast(bill.id + ' stage updated to ' + bill.stage);
+          }
+        });
+      });
 
       tbody.querySelectorAll('[data-view-bill]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1314,9 +1893,15 @@
       });
     }
 
+    function openPrintView(title, htmlContent) {
+      document.getElementById('print-modal-title').textContent = title;
+      document.getElementById('print-invoice-area').innerHTML = htmlContent;
+      openModal('modal-invoice');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function openInvoiceModal(bill) {
-      const area = document.getElementById('print-invoice-area');
-      area.innerHTML = `
+      const html = `
         <div class="flex justify-between items-start border-b border-slate-200 pb-5">
           <div>
             <div class="font-display text-xl font-bold text-slate-900">MP AGENCIES</div>
@@ -1328,10 +1913,14 @@
             <div class="text-xs text-slate-500">Date: ${escapeHtml(bill.date)}</div>
           </div>
         </div>
-        <div class="flex justify-between items-center bg-slate-50 rounded-xl p-4">
+        <div class="grid grid-cols-3 gap-3 bg-slate-50 rounded-xl p-4">
           <div>
             <div class="text-[11px] font-semibold uppercase text-slate-400">Billed To Retailer</div>
             <div class="font-semibold text-slate-900 mt-0.5">${escapeHtml(bill.retailerName)}</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold uppercase text-slate-400">Order Stage</div>
+            <div class="font-semibold text-indigo-600 mt-0.5">${escapeHtml(bill.stage || 'Pending')}</div>
           </div>
           <div class="text-right">
             <div class="text-[11px] font-semibold uppercase text-slate-400">Payment Status</div>
@@ -1364,7 +1953,130 @@
           <div class="font-display text-lg font-bold text-slate-900 pt-1">Grand Total: ${formatINR(bill.total)}</div>
         </div>
       `;
-      openModal('modal-invoice');
+      openPrintView('Wholesale Invoice — ' + bill.id, html);
+    }
+
+    function printDailyLedger() {
+      const entries = getLedgerEntries(ledgerDateFilter);
+      const sumSales = entries.filter(e => e.type === 'Sale Bill').reduce((a, e) => a + (e.amount || 0), 0);
+      const sumIn = entries.filter(e => e.flow === 'in').reduce((a, e) => a + (e.amount || 0), 0);
+      const sumOut = entries.filter(e => e.flow === 'out').reduce((a, e) => a + (e.amount || 0), 0);
+      const net = sumIn - sumOut;
+
+      const html = `
+        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+          <div>
+            <div class="font-display text-xl font-bold text-slate-900">MP AGENCIES — DAILY LEDGER</div>
+            <div class="text-xs text-slate-500 mt-1">Period: ${ledgerDateFilter ? escapeHtml(ledgerDateFilter) : 'All Recorded Dates'}</div>
+          </div>
+          <div class="text-right text-xs text-slate-500">Printed: ${TODAY}</div>
+        </div>
+        <div class="grid grid-cols-4 gap-3 bg-slate-50 rounded-xl p-4 text-xs">
+          <div><div class="text-slate-400 uppercase font-semibold">Billed Sales</div><div class="font-bold text-sm mt-0.5">${formatINR(sumSales)}</div></div>
+          <div><div class="text-emerald-600 uppercase font-semibold">Collections In</div><div class="font-bold text-sm text-emerald-700 mt-0.5">${formatINR(sumIn)}</div></div>
+          <div><div class="text-rose-600 uppercase font-semibold">Expenses Out</div><div class="font-bold text-sm text-rose-700 mt-0.5">${formatINR(sumOut)}</div></div>
+          <div><div class="text-slate-500 uppercase font-semibold">Net Cash Flow</div><div class="font-bold text-sm mt-0.5">${(net < 0 ? '-' : '') + formatINR(Math.abs(net))}</div></div>
+        </div>
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 uppercase">
+              <th class="py-2">Date</th>
+              <th class="py-2">Type</th>
+              <th class="py-2">Particulars</th>
+              <th class="py-2">Mode</th>
+              <th class="py-2 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${entries.map(e => `
+              <tr>
+                <td class="py-2">${escapeHtml(e.date)}</td>
+                <td class="py-2 font-semibold">${escapeHtml(e.type)}</td>
+                <td class="py-2">${escapeHtml(e.detail)} <span class="text-slate-400">(${escapeHtml(e.sub)})</span></td>
+                <td class="py-2">${escapeHtml(e.mode)}</td>
+                <td class="py-2 text-right font-semibold">${e.flow === 'out' ? '- ' : e.flow === 'in' ? '+ ' : ''}${formatINR(e.amount)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      openPrintView('Daily Ledger Report', html);
+    }
+
+    function printStockReport() {
+      const html = `
+        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+          <div>
+            <div class="font-display text-xl font-bold text-slate-900">MP AGENCIES — STOCK ROOM REPORT</div>
+            <div class="text-xs text-slate-500 mt-1">Total SKUs: ${state.products.length} · Sold Out: ${state.products.filter(p => p.stock <= 0).length}</div>
+          </div>
+          <div class="text-right text-xs text-slate-500">Date: ${TODAY}</div>
+        </div>
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 uppercase">
+              <th class="py-2">SKU</th>
+              <th class="py-2">Product</th>
+              <th class="py-2">Category</th>
+              <th class="py-2 text-right">In Stock</th>
+              <th class="py-2 text-right">Sold</th>
+              <th class="py-2 text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${state.products.map(p => `
+              <tr>
+                <td class="py-2 text-slate-500">${escapeHtml(p.sku)}</td>
+                <td class="py-2 font-medium">${escapeHtml(p.name)}</td>
+                <td class="py-2">${escapeHtml(p.category)}</td>
+                <td class="py-2 text-right font-semibold">${p.stock} ${escapeHtml(p.unit)}</td>
+                <td class="py-2 text-right">${p.sold || 0} ${escapeHtml(p.unit)}</td>
+                <td class="py-2 text-right font-semibold">${getStockStatus(p)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      openPrintView('Stock Room Report', html);
+    }
+
+    function printExpensesReport() {
+      const totalExp = state.expenses.reduce((a, e) => a + (e.amount || 0), 0);
+      const html = `
+        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+          <div>
+            <div class="font-display text-xl font-bold text-slate-900">MP AGENCIES — STAFF &amp; EXPENSE REPORT</div>
+            <div class="text-xs text-slate-500 mt-1">Total Expenses Recorded: ${formatINR(totalExp)}</div>
+          </div>
+          <div class="text-right text-xs text-slate-500">Date: ${TODAY}</div>
+        </div>
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 uppercase">
+              <th class="py-2">Date</th>
+              <th class="py-2">Category</th>
+              <th class="py-2">Staff</th>
+              <th class="py-2">Note</th>
+              <th class="py-2 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${state.expenses.map(e => {
+              const st = state.staff.find(x => x.id === e.staffId);
+              return `
+                <tr>
+                  <td class="py-2">${escapeHtml(e.date)}</td>
+                  <td class="py-2 font-semibold">${escapeHtml(e.category)}</td>
+                  <td class="py-2">${st ? escapeHtml(st.name) : '-'}</td>
+                  <td class="py-2 text-slate-500">${escapeHtml(e.note || '')}</td>
+                  <td class="py-2 text-right font-semibold">${formatINR(e.amount)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+      openPrintView('Staff & Expenses Report', html);
     }
 
     function renderProductsTable() {
@@ -1420,10 +2132,12 @@
       }));
       tbody.querySelectorAll('[data-edit-prod]').forEach(btn => btn.addEventListener('click', () => openProductModal(btn.dataset.editProd)));
       tbody.querySelectorAll('[data-del-prod]').forEach(btn => btn.addEventListener('click', () => {
-        state.products = state.products.filter(x => x.id !== btn.dataset.delProd);
-        saveState();
-        renderAll();
-        showToast('Product removed');
+        askConfirm('Delete Product', 'Remove this product from your catalog?', () => {
+          state.products = state.products.filter(x => x.id !== btn.dataset.delProd);
+          saveState();
+          renderAll();
+          showToast('Product removed');
+        });
       }));
     }
 
@@ -1471,35 +2185,46 @@
       } else {
         listEl.innerHTML = filtered.map(p => `
           <div class="p-4 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
-            <div class="flex items-center gap-3 min-w-0">
+            <div data-open-party="${p.id}" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
               <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm shrink-0 ${p.type === 'Supplier' ? 'bg-indigo-50 text-indigo-600' : 'bg-emerald-50 text-emerald-700'}">
                 ${escapeHtml(p.name.charAt(0).toUpperCase())}
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</span>
+                  <span class="font-semibold text-sm text-slate-900 truncate hover:underline">${escapeHtml(p.name)}</span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.type === 'Supplier' ? 'bg-indigo-50 text-indigo-600' : 'bg-emerald-50 text-emerald-700'}">${escapeHtml(p.type)}</span>
                 </div>
                 <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.location || 'Local')} · ${escapeHtml(p.phone || 'No phone')}</div>
               </div>
             </div>
-            <div class="text-right shrink-0">
-              <div class="text-xs text-slate-400">Balance</div>
+            <div class="text-right shrink-0 space-y-1">
               <div class="font-display font-bold text-sm ${p.balance > 0 ? 'text-amber-600' : 'text-slate-900'}">${formatINR(p.balance)}</div>
-              <button data-party-col="${p.id}" class="text-[11px] font-semibold text-emerald-600 hover:underline mt-0.5">+ Add Collection</button>
+              <div class="flex items-center justify-end gap-2 text-[11px]">
+                <button data-party-col="${p.id}" class="font-semibold text-emerald-600 hover:underline">+ Pay</button>
+                <button data-edit-party="${p.id}" class="font-medium text-slate-500 hover:text-slate-900">Edit</button>
+                <button data-del-party="${p.id}" class="font-medium text-rose-500 hover:text-rose-700">Delete</button>
+              </div>
             </div>
           </div>
         `).join('');
 
+        listEl.querySelectorAll('[data-open-party]').forEach(el => {
+          el.addEventListener('click', () => openPartyProfile(el.dataset.openParty));
+        });
         listEl.querySelectorAll('[data-party-col]').forEach(btn => {
           btn.addEventListener('click', () => openCollectionModal(btn.dataset.partyCol));
         });
+        listEl.querySelectorAll('[data-edit-party]').forEach(btn => {
+          btn.addEventListener('click', () => openPartyModal(btn.dataset.editParty));
+        });
+        listEl.querySelectorAll('[data-del-party]').forEach(btn => {
+          btn.addEventListener('click', () => deleteParty(btn.dataset.delParty));
+        });
       }
 
-      // Collections list
       const colEl = document.getElementById('collections-list');
       if (state.collections.length === 0) {
-        colEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No collections recorded yet.</div>`;
+        colEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No payments recorded yet.</div>`;
       } else {
         colEl.innerHTML = state.collections.map(c => {
           const party = state.parties.find(p => p.id === c.partyId);
@@ -1516,10 +2241,121 @@
       }
     }
 
+    function openPartyModal(editId = null, defaultType = 'Retailer') {
+      const form = document.getElementById('form-party');
+      form.reset();
+      if (editId) {
+        const p = state.parties.find(x => x.id === editId);
+        if (!p) return;
+        document.getElementById('modal-party-title').textContent = 'Edit Supplier / Retailer';
+        document.getElementById('party-id').value = p.id;
+        document.getElementById('party-name').value = p.name;
+        document.getElementById('party-type').value = p.type;
+        document.getElementById('party-phone').value = p.phone || '';
+        document.getElementById('party-location').value = p.location || '';
+        document.getElementById('party-balance').value = p.balance || 0;
+      } else {
+        document.getElementById('modal-party-title').textContent = 'Add Supplier or Retailer';
+        document.getElementById('party-id').value = '';
+        document.getElementById('party-type').value = defaultType;
+      }
+      openModal('modal-party');
+    }
+
+    function deleteParty(partyId) {
+      const p = state.parties.find(x => x.id === partyId);
+      if (!p) return;
+      askConfirm('Delete Party', `Remove "${p.name}" from your directory? Existing bills will keep their invoice history.`, () => {
+        state.parties = state.parties.filter(x => x.id !== partyId);
+        saveState();
+        closeModal('modal-party-profile');
+        renderAll();
+        showToast(p.name + ' deleted');
+      });
+    }
+
+    function openPartyProfile(partyId) {
+      activeProfilePartyId = partyId;
+      renderPartyProfile(partyId);
+      openModal('modal-party-profile');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPartyProfile(partyId) {
+      const party = state.parties.find(p => p.id === partyId);
+      if (!party) return;
+
+      document.getElementById('profile-avatar').textContent = party.name.charAt(0).toUpperCase();
+      document.getElementById('profile-name').textContent = party.name;
+      const badge = document.getElementById('profile-type-badge');
+      badge.textContent = party.type;
+      badge.className = party.type === 'Supplier'
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-600'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700';
+      document.getElementById('profile-meta').textContent = `${party.location || 'Local'} · ${party.phone || 'No phone'}`;
+
+      const partyBills = state.bills.filter(b => b.retailerId === party.id);
+      const partyCols = state.collections.filter(c => c.partyId === party.id);
+      const totalBiz = partyBills.reduce((a, b) => a + (b.total || 0), 0);
+      const totalPaid = partyCols.reduce((a, c) => a + (c.amount || 0), 0);
+
+      document.getElementById('profile-total-business').textContent = formatINR(totalBiz);
+      document.getElementById('profile-total-paid').textContent = formatINR(totalPaid);
+      document.getElementById('profile-balance').textContent = formatINR(party.balance || 0);
+
+      const billsEl = document.getElementById('profile-bills-list');
+      if (partyBills.length === 0) {
+        billsEl.innerHTML = `<div class="p-4 text-xs text-slate-400 text-center">No bills recorded for this party yet.</div>`;
+      } else {
+        billsEl.innerHTML = partyBills.map(b => `
+          <div class="p-3.5 flex items-center justify-between gap-3 bg-white">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-xs text-slate-900">${escapeHtml(b.id)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getStageBadgeClass(b.stage || 'Pending')}">${escapeHtml(b.stage || 'Pending')}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(b.date)} · ${b.items.length} item(s) · ${escapeHtml(b.status)}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-display font-bold text-xs text-slate-900">${formatINR(b.total)}</span>
+              <button data-prof-bill="${b.id}" class="text-[11px] font-semibold text-indigo-600 hover:underline">Print</button>
+            </div>
+          </div>
+        `).join('');
+        billsEl.querySelectorAll('[data-prof-bill]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const bill = state.bills.find(x => x.id === btn.dataset.profBill);
+            if (bill) openInvoiceModal(bill);
+          });
+        });
+      }
+
+      const payEl = document.getElementById('profile-payments-list');
+      if (partyCols.length === 0) {
+        payEl.innerHTML = `<div class="p-4 text-xs text-slate-400 text-center">No payments recorded for this party yet.</div>`;
+      } else {
+        payEl.innerHTML = partyCols.map(c => `
+          <div class="p-3.5 flex items-center justify-between gap-3 bg-white">
+            <div>
+              <div class="font-semibold text-xs text-slate-900">${escapeHtml(c.mode)} Payment</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(c.date)}${c.note ? ' · ' + escapeHtml(c.note) : ''}</div>
+            </div>
+            <span class="font-display font-bold text-xs text-emerald-600">+ ${formatINR(c.amount)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
     function openCollectionModal(preselectPartyId = null) {
       const sel = document.getElementById('col-party-id');
+      if (state.parties.length === 0) {
+        showToast('Add a Retailer or Supplier first');
+        return;
+      }
       sel.innerHTML = state.parties.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.type)} · Bal: ${formatINR(p.balance)})</option>`).join('');
-      if (preselectPartyId) sel.value = preselectPartyId;
+      if (preselectPartyId && state.parties.some(p => p.id === preselectPartyId)) {
+        sel.value = preselectPartyId;
+      }
       document.getElementById('col-date').value = new Date().toISOString().slice(0, 10);
       document.getElementById('col-amount').value = '';
       document.getElementById('col-note').value = '';
@@ -1607,13 +2443,132 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function renderStaffAndExpenses() {
+      const travelTotal = state.expenses.filter(e => e.category === 'Travel Allowance').reduce((a, e) => a + (e.amount || 0), 0);
+      const expTotal = state.expenses.reduce((a, e) => a + (e.amount || 0), 0);
+
+      document.getElementById('staff-kpi-count').textContent = state.staff.length;
+      document.getElementById('staff-kpi-travel').textContent = formatINR(travelTotal);
+      document.getElementById('staff-kpi-expenses').textContent = formatINR(expTotal);
+
+      const staffEl = document.getElementById('staff-list');
+      if (state.staff.length === 0) {
+        staffEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No staff profiles added yet.</div>`;
+      } else {
+        staffEl.innerHTML = state.staff.map(st => {
+          const stExp = state.expenses.filter(e => e.staffId === st.id).reduce((a, e) => a + (e.amount || 0), 0);
+          return `
+            <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-50/70">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(st.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(st.role)}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(st.route || 'General')} · ${escapeHtml(st.phone || 'No phone')}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Salary: ${formatINR(st.salary)} · Daily TA: ${formatINR(st.dailyTA)} · Paid Exp: ${formatINR(stExp)}</div>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <button data-staff-ta="${st.id}" class="text-[11px] font-semibold text-indigo-600 hover:underline">+ Add TA</button>
+                <div class="flex items-center gap-2 text-[11px]">
+                  <button data-edit-staff="${st.id}" class="text-slate-500 hover:text-slate-900">Edit</button>
+                  <button data-del-staff="${st.id}" class="text-rose-500 hover:text-rose-700">Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        staffEl.querySelectorAll('[data-staff-ta]').forEach(btn => {
+          btn.addEventListener('click', () => openExpenseModal(btn.dataset.staffTa));
+        });
+        staffEl.querySelectorAll('[data-edit-staff]').forEach(btn => {
+          btn.addEventListener('click', () => openStaffModal(btn.dataset.editStaff));
+        });
+        staffEl.querySelectorAll('[data-del-staff]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            askConfirm('Delete Staff Profile', 'Remove this staff member from your directory?', () => {
+              state.staff = state.staff.filter(x => x.id !== btn.dataset.delStaff);
+              saveState();
+              renderAll();
+              showToast('Staff profile removed');
+            });
+          });
+        });
+      }
+
+      const catFilter = document.getElementById('expense-category-filter').value;
+      const filteredExp = state.expenses.filter(e => catFilter === 'All' || e.category === catFilter);
+      const expEl = document.getElementById('expenses-list');
+
+      if (filteredExp.length === 0) {
+        expEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No expenses recorded in this category.</div>`;
+      } else {
+        expEl.innerHTML = filteredExp.map(e => {
+          const st = state.staff.find(x => x.id === e.staffId);
+          return `
+            <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-50/70">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-xs sm:text-sm text-slate-900">${escapeHtml(e.category)}</span>
+                  ${st ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-600">${escapeHtml(st.name)}</span>` : ''}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(e.date)} · ${escapeHtml(e.mode)}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="font-display font-bold text-sm text-rose-600">- ${formatINR(e.amount)}</span>
+                <button data-del-exp="${e.id}" class="text-[11px] text-slate-400 hover:text-rose-600">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        expEl.querySelectorAll('[data-del-exp]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.expenses = state.expenses.filter(x => x.id !== btn.dataset.delExp);
+            saveState();
+            renderAll();
+            showToast('Expense removed');
+          });
+        });
+      }
+    }
+
+    function openStaffModal(editId = null) {
+      const form = document.getElementById('form-staff');
+      form.reset();
+      if (editId) {
+        const st = state.staff.find(x => x.id === editId);
+        if (!st) return;
+        document.getElementById('modal-staff-title').textContent = 'Edit Staff Profile';
+        document.getElementById('staff-id').value = st.id;
+        document.getElementById('staff-name').value = st.name;
+        document.getElementById('staff-role').value = st.role;
+        document.getElementById('staff-phone').value = st.phone || '';
+        document.getElementById('staff-salary').value = st.salary || 0;
+        document.getElementById('staff-ta').value = st.dailyTA || 0;
+        document.getElementById('staff-route').value = st.route || '';
+      } else {
+        document.getElementById('modal-staff-title').textContent = 'Add Staff Profile';
+        document.getElementById('staff-id').value = '';
+      }
+      openModal('modal-staff');
+    }
+
+    function openExpenseModal(preselectStaffId = null) {
+      const sel = document.getElementById('exp-staff-id');
+      sel.innerHTML = `<option value="">-- General / None --</option>` +
+        state.staff.map(st => `<option value="${st.id}">${escapeHtml(st.name)} (${escapeHtml(st.role)})</option>`).join('');
+      document.getElementById('exp-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('exp-note').value = '';
+      if (preselectStaffId) {
+        sel.value = preselectStaffId;
+        const st = state.staff.find(x => x.id === preselectStaffId);
+        document.getElementById('exp-category').value = 'Travel Allowance';
+        document.getElementById('exp-amount').value = st && st.dailyTA ? st.dailyTA : '';
+      } else {
+        document.getElementById('exp-amount').value = '';
+      }
+      openModal('modal-expense');
     }
 
     function exportBackup() {
@@ -1627,6 +2582,16 @@
       showToast('Backup downloaded');
     }
 
+    function openSyncModal() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null');
+        const cfg = (saved && saved.config) ? saved.config : DEFAULT_FIREBASE_CONFIG;
+        document.getElementById('sync-workspace-id').value = (saved && saved.workspaceId) ? saved.workspaceId : 'mp-agencies-main';
+        document.getElementById('sync-firebase-config').value = JSON.stringify(cfg, null, 2);
+      } catch (e) {}
+      openModal('modal-sync');
+    }
+
     // ==================== EVENT LISTENERS ====================
     document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1636,20 +2601,25 @@
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
 
+    document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+      closeModal('modal-confirm');
+      if (typeof pendingConfirmCallback === 'function') {
+        const cb = pendingConfirmCallback;
+        pendingConfirmCallback = null;
+        cb();
+      }
+    });
+
     document.getElementById('quick-add-product-btn').addEventListener('click', () => openProductModal());
     document.getElementById('btn-open-product-modal').addEventListener('click', () => openProductModal());
     document.getElementById('quick-add-collection-btn').addEventListener('click', () => openCollectionModal());
     document.getElementById('btn-open-collection-modal').addEventListener('click', () => openCollectionModal());
+    document.getElementById('quick-add-expense-btn').addEventListener('click', () => openExpenseModal());
+    document.getElementById('btn-open-expense-modal').addEventListener('click', () => openExpenseModal());
+    document.getElementById('btn-open-staff-modal').addEventListener('click', () => openStaffModal());
     document.getElementById('quick-new-bill-btn').addEventListener('click', () => switchTab('dashboard'));
-    document.getElementById('btn-open-party-modal').addEventListener('click', () => {
-      document.getElementById('form-party').reset();
-      openModal('modal-party');
-    });
-    document.getElementById('btn-inline-add-retailer').addEventListener('click', () => {
-      document.getElementById('form-party').reset();
-      document.getElementById('party-type').value = 'Retailer';
-      openModal('modal-party');
-    });
+    document.getElementById('btn-open-party-modal').addEventListener('click', () => openPartyModal());
+    document.getElementById('btn-inline-add-retailer').addEventListener('click', () => openPartyModal(null, 'Retailer'));
 
     document.getElementById('kpi-oos-card').addEventListener('click', () => {
       stockFilter = 'Out of Stock';
@@ -1668,16 +2638,165 @@
     });
     document.getElementById('btn-complete-bill').addEventListener('click', completeBill);
 
+    document.getElementById('ledger-date-filter').addEventListener('change', e => {
+      ledgerDateFilter = e.target.value;
+      renderDailyLedger();
+    });
+    document.getElementById('btn-ledger-all-dates').addEventListener('click', () => {
+      ledgerDateFilter = '';
+      document.getElementById('ledger-date-filter').value = '';
+      renderDailyLedger();
+    });
+    document.getElementById('btn-print-ledger').addEventListener('click', printDailyLedger);
+    document.getElementById('btn-print-stock').addEventListener('click', printStockReport);
+    document.getElementById('btn-print-expenses').addEventListener('click', printExpensesReport);
+
+    document.getElementById('bills-stage-filter').addEventListener('change', renderRecentBills);
     document.getElementById('products-search').addEventListener('input', renderProductsTable);
     document.getElementById('products-category-filter').addEventListener('change', renderProductsTable);
     document.getElementById('party-type-filter').addEventListener('change', renderSuppliersSection);
     document.getElementById('stock-search').addEventListener('input', renderStockRoom);
+    document.getElementById('expense-category-filter').addEventListener('change', renderStaffAndExpenses);
 
     document.querySelectorAll('.stock-filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         stockFilter = btn.dataset.stockFilter;
         renderStockRoom();
       });
+    });
+
+    // Party Profile Action Buttons
+    document.getElementById('profile-btn-add-payment').addEventListener('click', () => {
+      if (activeProfilePartyId) openCollectionModal(activeProfilePartyId);
+    });
+    document.getElementById('profile-btn-edit').addEventListener('click', () => {
+      if (activeProfilePartyId) {
+        closeModal('modal-party-profile');
+        openPartyModal(activeProfilePartyId);
+      }
+    });
+    document.getElementById('profile-btn-delete').addEventListener('click', () => {
+      if (activeProfilePartyId) deleteParty(activeProfilePartyId);
+    });
+    document.getElementById('profile-btn-custom-print').addEventListener('click', () => {
+      const party = state.parties.find(p => p.id === activeProfilePartyId);
+      if (!party) return;
+      document.getElementById('cp-party-id').value = party.id;
+      document.getElementById('cp-party-name').textContent = party.name;
+      document.getElementById('cp-date-from').value = '';
+      document.getElementById('cp-date-to').value = '';
+      document.getElementById('cp-custom-note').value = '';
+      openModal('modal-custom-print');
+    });
+
+    // Form: Custom Print Statement
+    document.getElementById('form-custom-print').addEventListener('submit', e => {
+      e.preventDefault();
+      const pid = document.getElementById('cp-party-id').value;
+      const party = state.parties.find(p => p.id === pid);
+      if (!party) return;
+
+      const incSummary = document.getElementById('cp-inc-summary').checked;
+      const incBills = document.getElementById('cp-inc-bills').checked;
+      const incStages = document.getElementById('cp-inc-stages').checked;
+      const incPayments = document.getElementById('cp-inc-payments').checked;
+      const fromD = document.getElementById('cp-date-from').value;
+      const toD = document.getElementById('cp-date-to').value;
+      const customNote = document.getElementById('cp-custom-note').value.trim();
+
+      const inRange = d => (!fromD || d >= fromD) && (!toD || d <= toD);
+      const bills = state.bills.filter(b => b.retailerId === party.id && inRange(b.date));
+      const cols = state.collections.filter(c => c.partyId === party.id && inRange(c.date));
+      const totalBiz = bills.reduce((a, b) => a + (b.total || 0), 0);
+      const totalPaid = cols.reduce((a, c) => a + (c.amount || 0), 0);
+
+      let html = `
+        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+          <div>
+            <div class="font-display text-xl font-bold text-slate-900">MP AGENCIES — CUSTOMER STATEMENT</div>
+            <div class="text-xs text-slate-500 mt-1">${escapeHtml(party.name)} (${escapeHtml(party.type)}) · ${escapeHtml(party.location || '')} · ${escapeHtml(party.phone || '')}</div>
+          </div>
+          <div class="text-right text-xs text-slate-500">
+            <div>Printed: ${TODAY}</div>
+            ${fromD || toD ? `<div>Range: ${fromD || 'Start'} to ${toD || 'Today'}</div>` : ''}
+          </div>
+        </div>
+      `;
+
+      if (incSummary) {
+        html += `
+          <div class="grid grid-cols-3 gap-3 bg-slate-50 rounded-xl p-4 text-xs">
+            <div><div class="text-slate-400 uppercase font-semibold">Total Billed</div><div class="font-bold text-sm mt-0.5">${formatINR(totalBiz)}</div></div>
+            <div><div class="text-emerald-600 uppercase font-semibold">Total Paid</div><div class="font-bold text-sm text-emerald-700 mt-0.5">${formatINR(totalPaid)}</div></div>
+            <div><div class="text-amber-600 uppercase font-semibold">Current Balance</div><div class="font-bold text-sm text-amber-700 mt-0.5">${formatINR(party.balance || 0)}</div></div>
+          </div>
+        `;
+      }
+
+      if (incBills) {
+        html += `
+          <div>
+            <div class="font-display text-xs font-bold uppercase text-slate-500 mb-2">Bills &amp; Invoices (${bills.length})</div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-2">Invoice</th>
+                  <th class="py-2">Date</th>
+                  ${incStages ? '<th class="py-2">Stage</th>' : ''}
+                  <th class="py-2">Status</th>
+                  <th class="py-2 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${bills.length ? bills.map(b => `
+                  <tr>
+                    <td class="py-2 font-semibold">${escapeHtml(b.id)}</td>
+                    <td class="py-2">${escapeHtml(b.date)}</td>
+                    ${incStages ? `<td class="py-2">${escapeHtml(b.stage || 'Pending')}</td>` : ''}
+                    <td class="py-2">${escapeHtml(b.status)}</td>
+                    <td class="py-2 text-right font-semibold">${formatINR(b.total)}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="5" class="py-3 text-slate-400">No bills in selected range.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (incPayments) {
+        html += `
+          <div>
+            <div class="font-display text-xs font-bold uppercase text-slate-500 mb-2">Payments &amp; Collections (${cols.length})</div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-2">Date</th>
+                  <th class="py-2">Mode</th>
+                  <th class="py-2">Note</th>
+                  <th class="py-2 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${cols.length ? cols.map(c => `
+                  <tr>
+                    <td class="py-2">${escapeHtml(c.date)}</td>
+                    <td class="py-2 font-semibold">${escapeHtml(c.mode)}</td>
+                    <td class="py-2 text-slate-500">${escapeHtml(c.note || '-')}</td>
+                    <td class="py-2 text-right font-semibold text-emerald-700">${formatINR(c.amount)}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="4" class="py-3 text-slate-400">No payments in selected range.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (customNote) {
+        html += `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><strong>Note:</strong> ${escapeHtml(customNote)}</div>`;
+      }
+
+      closeModal('modal-custom-print');
+      openPrintView('Statement — ' + party.name, html);
     });
 
     // Form: Product
@@ -1708,25 +2827,35 @@
       renderAll();
     });
 
-    // Form: Party (Supplier / Retailer)
+    // Form: Party (Add / Edit)
     document.getElementById('form-party').addEventListener('submit', e => {
       e.preventDefault();
-      const newParty = {
-        id: 'pt' + Date.now(),
+      const id = document.getElementById('party-id').value;
+      const payload = {
         name: document.getElementById('party-name').value.trim(),
         type: document.getElementById('party-type').value,
         phone: document.getElementById('party-phone').value.trim(),
         location: document.getElementById('party-location').value.trim(),
         balance: Math.max(0, Number(document.getElementById('party-balance').value) || 0)
       };
-      state.parties.unshift(newParty);
+
+      if (id) {
+        const idx = state.parties.findIndex(p => p.id === id);
+        if (idx !== -1) state.parties[idx] = { ...state.parties[idx], ...payload };
+        showToast(payload.name + ' updated');
+      } else {
+        state.parties.unshift({ id: 'pt' + Date.now(), ...payload });
+        showToast(payload.type + ' added');
+      }
       saveState();
       closeModal('modal-party');
       renderAll();
-      showToast(newParty.type + ' added');
+      if (activeProfilePartyId && id === activeProfilePartyId && !document.getElementById('modal-party-profile').classList.contains('hidden')) {
+        renderPartyProfile(activeProfilePartyId);
+      }
     });
 
-    // Form: Collection
+    // Form: Collection / Payment
     document.getElementById('form-collection').addEventListener('submit', e => {
       e.preventDefault();
       const partyId = document.getElementById('col-party-id').value;
@@ -1744,7 +2873,54 @@
       saveState();
       closeModal('modal-collection');
       renderAll();
-      showToast('Collection of ' + formatINR(amount) + ' recorded');
+      if (activeProfilePartyId && partyId === activeProfilePartyId && !document.getElementById('modal-party-profile').classList.contains('hidden')) {
+        renderPartyProfile(activeProfilePartyId);
+      }
+      showToast('Payment of ' + formatINR(amount) + ' recorded for ' + (party ? party.name : 'party'));
+    });
+
+    // Form: Staff
+    document.getElementById('form-staff').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('staff-id').value;
+      const payload = {
+        name: document.getElementById('staff-name').value.trim(),
+        role: document.getElementById('staff-role').value,
+        phone: document.getElementById('staff-phone').value.trim(),
+        salary: Math.max(0, Number(document.getElementById('staff-salary').value) || 0),
+        dailyTA: Math.max(0, Number(document.getElementById('staff-ta').value) || 0),
+        route: document.getElementById('staff-route').value.trim()
+      };
+      if (id) {
+        const idx = state.staff.findIndex(s => s.id === id);
+        if (idx !== -1) state.staff[idx] = { ...state.staff[idx], ...payload };
+        showToast('Staff profile updated');
+      } else {
+        state.staff.unshift({ id: 'st' + Date.now(), ...payload });
+        showToast('Staff profile added');
+      }
+      saveState();
+      closeModal('modal-staff');
+      renderAll();
+    });
+
+    // Form: Expense
+    document.getElementById('form-expense').addEventListener('submit', e => {
+      e.preventDefault();
+      const payload = {
+        id: 'ex' + Date.now(),
+        category: document.getElementById('exp-category').value,
+        staffId: document.getElementById('exp-staff-id').value,
+        amount: Math.max(0, Number(document.getElementById('exp-amount').value) || 0),
+        mode: document.getElementById('exp-mode').value,
+        date: document.getElementById('exp-date').value,
+        note: document.getElementById('exp-note').value.trim()
+      };
+      state.expenses.unshift(payload);
+      saveState();
+      closeModal('modal-expense');
+      renderAll();
+      showToast('Expense of ' + formatINR(payload.amount) + ' recorded');
     });
 
     // Form: Restock
@@ -1766,22 +2942,14 @@
     document.getElementById('btn-export-data').addEventListener('click', exportBackup);
     document.getElementById('btn-mobile-export').addEventListener('click', exportBackup);
     document.getElementById('btn-reset-demo').addEventListener('click', () => {
-      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      cart = [];
-      saveState();
-      renderAll();
-      showToast('Sample data restored');
+      askConfirm('Reset Sample Data', 'Restore default sample products, parties, staff, and bills?', () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        cart = [];
+        saveState();
+        renderAll();
+        showToast('Sample data restored');
+      });
     });
-
-    function openSyncModal() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null');
-        const cfg = (saved && saved.config) ? saved.config : DEFAULT_FIREBASE_CONFIG;
-        document.getElementById('sync-workspace-id').value = (saved && saved.workspaceId) ? saved.workspaceId : 'mp-agencies-main';
-        document.getElementById('sync-firebase-config').value = JSON.stringify(cfg, null, 2);
-      } catch (e) {}
-      openModal('modal-sync');
-    }
 
     document.getElementById('btn-live-sync').addEventListener('click', openSyncModal);
     document.getElementById('btn-mobile-sync').addEventListener('click', openSyncModal);
